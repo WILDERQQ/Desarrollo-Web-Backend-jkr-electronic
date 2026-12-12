@@ -1,0 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 🎯 TRANSICIÓN SUAVE AL CAMBIAR DE TEMA */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  @apply bg-jkr-dark-50 text-jkr-dark-900;
+}
+
+/* 🌙 MODO OSCURO - FONDO GLOBAL */
+html.dark body {
+  @apply bg-jkr-dark-900 text-jkr-dark-100;
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-jkr-dark-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-jkr-primary-600;
+}
+
+/* Utilidades reutilizables */
+@layer components {
+  .card {
+    @apply bg-white dark:bg-jkr-dark-800 rounded-xl shadow-card border border-gray-200 dark:border-jkr-dark-700;
+  }
+  
+  .input-field {
+    @apply w-full px-3 py-2 border border-gray-300 dark:border-jkr-dark-700 rounded-lg 
+           bg-white dark:bg-jkr-dark-900 
+           text-gray-900 dark:text-white 
+           focus:ring-2 focus:ring-jkr-primary-500 focus:border-transparent
+           placeholder:text-gray-400 dark:placeholder:text-gray-500;
+  }
+  
+  .btn-primary {
+    @apply bg-jkr-primary-600 hover:bg-jkr-primary-700 text-white font-medium 
+           px-4 py-2 rounded-lg transition-colors
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-100 dark:bg-jkr-dark-700 hover:bg-gray-200 dark:hover:bg-jkr-dark-700/80
+           text-gray-700 dark:text-gray-200 font-medium px-4 py-2 rounded-lg transition-colors;
+  }
+  
+  .badge-success {
+    @apply bg-jkr-accent-100 text-jkr-accent-800 dark:bg-jkr-accent-900/40 dark:text-jkr-accent-300 
+           px-2 py-0.5 rounded text-xs font-medium;
+  }
+  
+  .badge-danger {
+    @apply bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 
+           px-2 py-0.5 rounded text-xs font-medium;
+  }
+  
+  .badge-info {
+    @apply bg-jkr-primary-100 text-jkr-primary-800 dark:bg-jkr-primary-900/40 dark:text-jkr-primary-300 
+           px-2 py-0.5 rounded text-xs font-medium;
+  }
+}
