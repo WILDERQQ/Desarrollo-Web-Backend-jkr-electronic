@@ -16,7 +16,6 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
   if (!abierto) return null;
 
   const handleConfirmar = () => {
-    // Validaciones
     if (items.length === 0) return;
     if (!cajaAbierta) {
       alert('Debes abrir tu caja antes de vender.');
@@ -62,63 +61,64 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
             </div>
           )}
 
-          {items.map((item) => (
-            <div key={item.id} className="bg-gray-50 dark:bg-jkr-dark-900/50 rounded-lg p-3">
-              <div className="flex justify-between items-start gap-2">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-jkr-dark-900 dark:text-white truncate">
-                    {item.nombre}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{item.codigo}</p>
+          {items.map((item) => {
+            const precioUnitario = Number(item.precio);
+            return (
+              <div key={item.id} className="bg-gray-50 dark:bg-jkr-dark-900/50 rounded-lg p-3">
+                <div className="flex justify-between items-start gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm text-jkr-dark-900 dark:text-white truncate">
+                      {item.nombre}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{item.codigo}</p>
+                  </div>
+                  <button
+                    onClick={() => quitar(item.id)}
+                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => quitar(item.id)}
-                  className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
 
-              <div className="flex justify-between items-center mt-2">
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => cambiarCantidad(item.id, item.cantidad - 1)}
-                    className="p-2 bg-white dark:bg-jkr-dark-700 border border-gray-300 dark:border-jkr-dark-600 rounded-lg hover:bg-gray-100 dark:hover:bg-jkr-dark-600"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <span className="w-10 text-center font-bold">{item.cantidad}</span>
-                  <button
-                    onClick={() => cambiarCantidad(item.id, item.cantidad + 1)}
-                    disabled={item.cantidad >= item.stock}
-                    className="p-2 bg-white dark:bg-jkr-dark-700 border border-gray-300 dark:border-jkr-dark-600 rounded-lg hover:bg-gray-100 dark:hover:bg-jkr-dark-600 disabled:opacity-40"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
+                <div className="flex justify-between items-center mt-2">
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => cambiarCantidad(item.id, item.cantidad - 1)}
+                      className="p-2 bg-white dark:bg-jkr-dark-700 border border-gray-300 dark:border-jkr-dark-600 rounded-lg hover:bg-gray-100 dark:hover:bg-jkr-dark-600"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-10 text-center font-bold">{item.cantidad}</span>
+                    <button
+                      onClick={() => cambiarCantidad(item.id, item.cantidad + 1)}
+                      disabled={item.cantidad >= item.stock}
+                      className="p-2 bg-white dark:bg-jkr-dark-700 border border-gray-300 dark:border-jkr-dark-600 rounded-lg hover:bg-gray-100 dark:hover:bg-jkr-dark-600 disabled:opacity-40"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="font-bold text-jkr-primary-600">
+                    Bs. {(precioUnitario * item.cantidad).toFixed(2)}
+                  </p>
                 </div>
-                <p className="font-bold text-jkr-primary-600">
-                  Bs. {(item.precio * item.cantidad).toFixed(2)}
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">
+                  Bs. {precioUnitario.toFixed(2)} c/u
                 </p>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">
-                Bs. {item.precio.toFixed(2)} c/u
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Panel de cobro */}
         {items.length > 0 && (
           <div className="border-t border-gray-200 dark:border-jkr-dark-700 p-4 space-y-3 bg-gray-50 dark:bg-jkr-dark-900/50">
-            {/* Total */}
             <div className="flex justify-between items-center">
               <span className="text-gray-600 dark:text-gray-400 font-medium">Total:</span>
               <span className="text-2xl font-bold text-jkr-dark-900 dark:text-white">
-                Bs. {total.toFixed(2)}
+                Bs. {Number(total).toFixed(2)}
               </span>
             </div>
 
-            {/* Método de pago */}
             <div>
               <p className="text-sm font-medium text-jkr-dark-900 dark:text-white mb-2">Método de pago</p>
               <div className="grid grid-cols-2 gap-2">
@@ -145,7 +145,6 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
               </div>
             </div>
 
-            {/* Efectivo recibido / cambio */}
             {metodoPago === 'EFECTIVO' && (
               <>
                 <div>
@@ -163,7 +162,6 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
                   />
                 </div>
 
-                {/* Cambio */}
                 {efectivoRecibido !== '' && (
                   <div className={`rounded-lg p-3 flex justify-between items-center ${
                     cambio < 0
@@ -178,14 +176,13 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
                     <span className={`text-xl font-bold ${
                       cambio < 0 ? 'text-red-700 dark:text-red-300' : 'text-jkr-accent-700 dark:text-jkr-accent-300'
                     }`}>
-                      Bs. {Math.abs(cambio).toFixed(2)}
+                      Bs. {Math.abs(Number(cambio)).toFixed(2)}
                     </span>
                   </div>
                 )}
               </>
             )}
 
-            {/* QR */}
             {metodoPago === 'QR' && (
               <button
                 onClick={() => setMostrarQR(true)}
@@ -195,7 +192,6 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
               </button>
             )}
 
-            {/* Advertencia sin caja */}
             {!cajaAbierta && (
               <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 flex items-start gap-2">
                 <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
@@ -229,11 +225,10 @@ export default function VentaPanel({ abierto, onCerrar, onConfirmar, cajaAbierta
         </div>
       </div>
 
-      {/* Modal QR */}
       <PagoQRModal
         abierto={mostrarQR}
         onCerrar={() => setMostrarQR(false)}
-        total={total}
+        total={Number(total)}
       />
     </>
   );

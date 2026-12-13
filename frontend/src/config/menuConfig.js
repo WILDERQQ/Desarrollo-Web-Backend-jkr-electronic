@@ -8,10 +8,8 @@ import {
   FileText,
   ShoppingBag,
   Wallet,
-  History,
 } from 'lucide-react';
 
-// ============ MENÚ ADMINISTRADOR ============
 export const menuAdmin = [
   {
     titulo: 'Principal',
@@ -31,6 +29,7 @@ export const menuAdmin = [
     items: [
       { path: '/dashboard/ventas', label: 'Ventas', icon: ShoppingBag },
       { path: '/dashboard/cajas', label: 'Cajas', icon: Wallet },
+      { path: '/dashboard/mi-caja', label: 'Mi Caja', icon: Wallet },
     ],
   },
   {
@@ -44,12 +43,10 @@ export const menuAdmin = [
     titulo: 'Administración',
     items: [
       { path: '/dashboard/usuarios', label: 'Usuarios', icon: Users },
-      // { path: '/dashboard/auditoria', label: 'Auditoría', icon: History },
     ],
   },
 ];
 
-// ============ MENÚ VENDEDOR ============
 export const menuVendedor = [
   {
     titulo: 'Principal',
@@ -71,7 +68,6 @@ export const menuVendedor = [
   },
 ];
 
-// Helper para obtener el menú según rol
 export function obtenerMenu(rol) {
   return rol === 'Administrador' ? menuAdmin : menuVendedor;
 }

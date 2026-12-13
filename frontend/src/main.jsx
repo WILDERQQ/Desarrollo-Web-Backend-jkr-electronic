@@ -6,7 +6,6 @@ import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { SalidasProvider } from './context/SalidasContext'
 import { MovimientosProvider } from './context/MovimientosContext'
-import { CajaProvider } from './context/CajaContext'
 import { UsuariosProvider } from './context/UsuariosContext.jsx'
 import './index.css'
 import App from './App.jsx'
@@ -17,15 +16,13 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <AuthProvider>
           <UsuariosProvider>
-            <CajaProvider>
-              <CartProvider>
-                <SalidasProvider>
-                  <MovimientosProvider>
-                    <App />
-                  </MovimientosProvider>
-                </SalidasProvider>
-              </CartProvider>
-            </CajaProvider>
+            <CartProvider>
+              <SalidasProvider>
+                <MovimientosProvider>
+                  <App />
+                </MovimientosProvider>
+              </SalidasProvider>
+            </CartProvider>
           </UsuariosProvider>
         </AuthProvider>
       </ThemeProvider>

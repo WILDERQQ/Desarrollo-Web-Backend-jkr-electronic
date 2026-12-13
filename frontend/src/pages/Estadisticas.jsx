@@ -1,15 +1,15 @@
 // src/pages/Estadisticas.jsx
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, CartesianGrid, LineChart, Line
 } from 'recharts';
 import {
   Package, TrendingUp, TrendingDown, DollarSign,
-  Store, Warehouse, ShoppingBag, Calendar
+  Store, ShoppingBag, Calendar
 } from 'lucide-react';
-import { productosMock } from '../data/productos';
-import { useMovimientos } from '../context/MovimientosContext';
+import { movimientosService } from '../api/movimientosService';
+import { productosService } from '../api/productosService';
 
 // Paleta de colores consistente
 const COLORS = [
@@ -24,8 +24,39 @@ const PERIODOS = [
 ];
 
 export default function Estadisticas() {
-  const { movimientos } = useMovimientos();
+  
+  const [productos, setProductos] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [periodo, setPeriodo] = useState('30d');
+
+  const cargarMovimientos = useCallback(async () => {
+    try {
+      const data = await movimientosService.listar();
+      setMovimientos(data);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  // Cargar productos desde el backend
+  const cargarProductos = useCallback(async () => {
+    try {
+      setCargando(true);
+      const data = await productosService.listar();
+      setProductos(data);
+    } catch {
+      // silencioso
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargarProductos();
+    cargarMovimientos();
+  }, [cargarMovimientos, cargarProductos]);
 
   // ============ FILTRO POR PERÍODO ============
   const movimientosFiltrados = useMemo(() => {
@@ -42,24 +73,24 @@ export default function Estadisticas() {
   // 1. Stock por categoría
   const stockPorCategoria = useMemo(() => {
     const acumulado = {};
-    productosMock.forEach((p) => {
+    productos.forEach((p) => {
       if (!acumulado[p.categoria]) acumulado[p.categoria] = 0;
       acumulado[p.categoria] += p.stock;
     });
     return Object.entries(acumulado).map(([name, value]) => ({ name, value }));
-  }, []);
+  }, [productos]);
 
-  // 2. Stock por ubicación (Tienda vs Almacén)
+  // 2. Stock por ubicación
   const stockPorUbicacion = useMemo(() => {
     const acumulado = { Tienda: 0, Almacén: 0 };
-    productosMock.forEach((p) => {
+    productos.forEach((p) => {
       const ubi = p.ubicacion || 'Tienda';
       if (acumulado[ubi] !== undefined) acumulado[ubi] += p.stock;
     });
     return Object.entries(acumulado).map(([name, value]) => ({ name, value }));
-  }, []);
+  }, [productos]);
 
-  // 3. Movimientos mensuales (últimos 6 meses)
+  // 3. Movimientos mensuales
   const movimientosMensuales = useMemo(() => {
     const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     const resultado = [];
@@ -80,11 +111,7 @@ export default function Estadisticas() {
         return m.tipo === 'SALIDA' && f.getMonth() === mes && f.getFullYear() === año;
       }).reduce((sum, m) => sum + m.cantidad, 0);
 
-      resultado.push({
-        mes: meses[mes],
-        entradas,
-        salidas,
-      });
+      resultado.push({ mes: meses[mes], entradas, salidas });
     }
     return resultado;
   }, [movimientos]);
@@ -95,8 +122,9 @@ export default function Estadisticas() {
     movimientosFiltrados
       .filter((m) => m.tipo === 'SALIDA' && m.motivo === 'Venta')
       .forEach((m) => {
-        if (!ventas[m.producto]) ventas[m.producto] = 0;
-        ventas[m.producto] += m.cantidad;
+        const nombre = m.producto?.nombre || m.productoNombre || m.producto || 'Desconocido';
+        if (!ventas[nombre]) ventas[nombre] = 0;
+        ventas[nombre] += m.cantidad;
       });
     return Object.entries(ventas)
       .map(([name, value]) => ({ name, value }))
@@ -104,13 +132,11 @@ export default function Estadisticas() {
       .slice(0, 5);
   }, [movimientosFiltrados]);
 
-  // 5. Ventas por método de pago (efectivo vs QR)
+  // 5. Ventas por método de pago
   const ventasPorMetodo = useMemo(() => {
     const ventas = movimientosFiltrados.filter(
       (m) => m.tipo === 'SALIDA' && m.motivo === 'Venta'
     );
-    // Como no tenemos el método exacto en movimientos, estimamos
-    // (en backend real tendríamos el campo)
     const efectivo = ventas.filter((v) => v.id?.toString().startsWith('1')).length;
     const qr = ventas.length - efectivo;
     return [
@@ -120,13 +146,13 @@ export default function Estadisticas() {
   }, [movimientosFiltrados]);
 
   // ============ KPIs ============
-  const totalProductos = productosMock.length;
-  const totalStock = productosMock.reduce((sum, p) => sum + p.stock, 0);
-  const valorInventario = productosMock.reduce((sum, p) => sum + p.precio * p.stock, 0);
-  const stockBajo = productosMock.filter((p) => p.stock < p.stockMinimo).length;
+  const totalProductos = productos.length;
+  const totalStock = productos.reduce((sum, p) => sum + p.stock, 0);
+  const valorInventario = productos.reduce((sum, p) => sum + Number(p.precio) * p.stock, 0);
+  const stockBajo = productos.filter((p) => p.stock < p.stockMinimo).length;
 
   const totalVentas = movimientosFiltrados.filter((m) => m.tipo === 'SALIDA' && m.motivo === 'Venta');
-  const ingresosVentas = totalVentas.reduce((sum, m) => sum + (m.precio || 0) * m.cantidad, 0);
+  const ingresosVentas = totalVentas.reduce((sum, m) => sum + Number(m.precio || 0) * m.cantidad, 0);
 
   const kpis = [
     {
@@ -159,20 +185,18 @@ export default function Estadisticas() {
     },
   ];
 
-  // ============ RENDER ============
+  if (cargando) {
+    return <div className="p-12 text-center text-gray-400">Cargando estadísticas...</div>;
+  }
+
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 sm:mb-6 gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-jkr-dark-900 dark:text-white">
-            Estadísticas
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Análisis visual del inventario y ventas
-          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-jkr-dark-900 dark:text-white">Estadísticas</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Análisis visual del inventario y ventas</p>
         </div>
 
-        {/* Selector de período */}
         <div className="flex gap-1 bg-gray-100 dark:bg-jkr-dark-800 rounded-lg p-1">
           {PERIODOS.map((p) => (
             <button
@@ -204,9 +228,8 @@ export default function Estadisticas() {
         ))}
       </div>
 
-      {/* Grid de gráficos */}
+      {/* Gráfico 1: Stock por categoría */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        {/* Gráfico 1: Stock por categoría */}
         <div className="card p-5">
           <div className="flex items-center gap-2 mb-4">
             <Package className="w-5 h-5 text-jkr-primary-600" />
@@ -230,10 +253,7 @@ export default function Estadisticas() {
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip
-                formatter={(value) => `${value} unidades`}
-                contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-              />
+              <Tooltip formatter={(value) => `${value} unidades`} />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -254,18 +274,13 @@ export default function Estadisticas() {
                 cy="50%"
                 outerRadius={90}
                 paddingAngle={2}
-                label={({ name, value, percent }) =>
-                  `${name}: ${value} (${(percent * 100).toFixed(0)}%)`
-                }
+                label={({ name, value }) => `${name}: ${value}`}
               >
                 {stockPorUbicacion.map((entry, i) => (
                   <Cell key={i} fill={entry.name === 'Tienda' ? '#1E40AF' : '#8B5CF6'} />
                 ))}
               </Pie>
-              <Tooltip
-                formatter={(value) => `${value} unidades`}
-                contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-              />
+              <Tooltip formatter={(value) => `${value} unidades`} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
@@ -277,18 +292,14 @@ export default function Estadisticas() {
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="w-5 h-5 text-purple-600" />
           <h2 className="font-bold text-jkr-dark-900 dark:text-white">Movimientos mensuales</h2>
-          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
-            (últimos 6 meses)
-          </span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">(últimos 6 meses)</span>
         </div>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={movimientosMensuales}>
             <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" opacity={0.3} />
             <XAxis dataKey="mes" tick={{ fontSize: 12 }} />
             <YAxis tick={{ fontSize: 12 }} />
-            <Tooltip
-              contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-            />
+            <Tooltip />
             <Legend />
             <Bar dataKey="entradas" fill="#10B981" name="Entradas" radius={[6, 6, 0, 0]} />
             <Bar dataKey="salidas" fill="#EF4444" name="Salidas" radius={[6, 6, 0, 0]} />
@@ -298,7 +309,6 @@ export default function Estadisticas() {
 
       {/* Grid: Top productos + Ventas por método */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        {/* Top 5 productos más vendidos */}
         <div className="card p-5">
           <div className="flex items-center gap-2 mb-4">
             <ShoppingBag className="w-5 h-5 text-jkr-accent-600" />
@@ -311,23 +321,14 @@ export default function Estadisticas() {
               <BarChart data={topProductos} layout="vertical" margin={{ left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" opacity={0.3} />
                 <XAxis type="number" tick={{ fontSize: 12 }} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  tick={{ fontSize: 11 }}
-                  width={120}
-                />
-                <Tooltip
-                  formatter={(value) => `${value} vendidos`}
-                  contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={120} />
+                <Tooltip formatter={(value) => `${value} vendidos`} />
                 <Bar dataKey="value" fill="#10B981" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
         </div>
 
-        {/* Ventas por método de pago */}
         <div className="card p-5">
           <div className="flex items-center gap-2 mb-4">
             <DollarSign className="w-5 h-5 text-jkr-primary-600" />
@@ -352,10 +353,7 @@ export default function Estadisticas() {
                     <Cell key={i} fill={entry.name === 'Efectivo' ? '#10B981' : '#1E40AF'} />
                   ))}
                 </Pie>
-                <Tooltip
-                  formatter={(value) => `${value} ventas`}
-                  contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                />
+                <Tooltip formatter={(value) => `${value} ventas`} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -363,23 +361,19 @@ export default function Estadisticas() {
         </div>
       </div>
 
-      {/* Gráfico 6: Ventas diarias (línea) */}
+      {/* Gráfico 6: Ventas diarias */}
       <div className="card p-5">
         <div className="flex items-center gap-2 mb-4">
           <Calendar className="w-5 h-5 text-jkr-accent-600" />
           <h2 className="font-bold text-jkr-dark-900 dark:text-white">Tendencia de ventas</h2>
-          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
-            (últimos 7 días)
-          </span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">(últimos 7 días)</span>
         </div>
         <VentasDiarias movimientos={movimientos} />
       </div>
 
-      {/* Nota informativa */}
       <div className="mt-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
         <p className="text-sm text-blue-800 dark:text-blue-300">
           💡 <strong>Nota:</strong> Estos gráficos se actualizan en tiempo real con los datos del sistema.
-          En la siguiente fase, se conectarán con el backend para incluir datos históricos completos.
         </p>
       </div>
     </div>
@@ -388,10 +382,6 @@ export default function Estadisticas() {
 
 // Componente interno para el gráfico de ventas diarias
 function VentasDiarias({ movimientos }) {
-  const [datos, setDatos] = useState([]);
-
-  // useEffect aquí es correcto porque dependemos de un sistema externo (fecha actual)
-  // Pero para no usar useEffect, lo calculamos con useMemo
   const data = useMemo(() => {
     const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
     const resultado = [];
@@ -414,12 +404,8 @@ function VentasDiarias({ movimientos }) {
         );
       });
 
-      const total = ventasDia.reduce((sum, m) => sum + (m.precio || 0) * m.cantidad, 0);
-
-      resultado.push({
-        dia: dias[fecha.getDay()],
-        ventas: total,
-      });
+      const total = ventasDia.reduce((sum, m) => sum + Number(m.precio || 0) * m.cantidad, 0);
+      resultado.push({ dia: dias[fecha.getDay()], ventas: total });
     }
 
     return resultado;
@@ -431,18 +417,8 @@ function VentasDiarias({ movimientos }) {
         <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" opacity={0.3} />
         <XAxis dataKey="dia" tick={{ fontSize: 12 }} />
         <YAxis tick={{ fontSize: 12 }} />
-        <Tooltip
-          formatter={(value) => `Bs. ${value.toFixed(2)}`}
-          contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-        />
-        <Line
-          type="monotone"
-          dataKey="ventas"
-          stroke="#1E40AF"
-          strokeWidth={3}
-          dot={{ fill: '#1E40AF', r: 5 }}
-          activeDot={{ r: 7 }}
-        />
+        <Tooltip formatter={(value) => `Bs. ${Number(value).toFixed(2)}`} />
+        <Line type="monotone" dataKey="ventas" stroke="#1E40AF" strokeWidth={3} dot={{ fill: '#1E40AF', r: 5 }} activeDot={{ r: 7 }} />
       </LineChart>
     </ResponsiveContainer>
   );

@@ -1,21 +1,20 @@
 // src/components/CierreCajaModal.jsx
 import { useState } from 'react';
 import { X, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { useCaja } from '../context/CajaContext';
 
 export default function CierreCajaModal({ abierto, onCerrar, caja, onConfirmar }) {
-  const { calcularTotales } = useCaja();
-  // ✅ Sin useEffect. La key del componente se encarga de resetear al abrir.
   const [efectivoContado, setEfectivoContado] = useState('');
   const [qrContado, setQrContado] = useState('');
   const [nota, setNota] = useState('');
 
-  const totales = calcularTotales(caja);
+  if (!abierto || !caja) return null;
 
-  if (!abierto || !caja || !totales) return null;
+  // 👇 Calcular totales directamente de la caja del backend
+  const efectivoEsperado = Number(caja.saldoInicialEfectivo) + Number(caja.ventasEfectivo);
+  const qrEsperado = Number(caja.saldoInicialQr) + Number(caja.ventasQr);
 
-  const difEfectivo = Number(efectivoContado) - totales.efectivoEsperado;
-  const difQr = Number(qrContado) - totales.qrEsperado;
+  const difEfectivo = Number(efectivoContado) - efectivoEsperado;
+  const difQr = Number(qrContado) - qrEsperado;
   const hayDiferencia =
     (efectivoContado !== '' && Math.abs(difEfectivo) > 0.01) ||
     (qrContado !== '' && Math.abs(difQr) > 0.01);
@@ -40,46 +39,36 @@ export default function CierreCajaModal({ abierto, onCerrar, caja, onConfirmar }
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
+          {/* Resumen del sistema */}
           <div className="bg-gray-50 dark:bg-jkr-dark-900/50 rounded-lg p-3 space-y-2 text-sm">
             <p className="font-bold text-jkr-dark-900 dark:text-white mb-2">Resumen del turno</p>
             <div className="flex justify-between text-gray-700 dark:text-gray-300">
               <span>Saldo inicial efectivo:</span>
-              <span>Bs. {caja.saldo_inicial_efectivo.toFixed(2)}</span>
+              <span>Bs. {Number(caja.saldoInicialEfectivo).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-gray-700 dark:text-gray-300">
               <span>Ventas en efectivo:</span>
-              <span className="text-jkr-accent-600">+ Bs. {caja.ventas_efectivo.toFixed(2)}</span>
+              <span className="text-jkr-accent-600">+ Bs. {Number(caja.ventasEfectivo).toFixed(2)}</span>
             </div>
-            {totales.ingresos > 0 && (
-              <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                <span>Ingresos del admin:</span>
-                <span className="text-jkr-accent-600">+ Bs. {totales.ingresos.toFixed(2)}</span>
-              </div>
-            )}
-            {totales.retiros > 0 && (
-              <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                <span>Retiros del admin:</span>
-                <span className="text-jkr-danger">- Bs. {totales.retiros.toFixed(2)}</span>
-              </div>
-            )}
             <div className="flex justify-between font-bold text-jkr-primary-700 dark:text-jkr-primary-400 pt-2 border-t border-gray-200 dark:border-jkr-dark-700">
               <span>EFECTIVO ESPERADO:</span>
-              <span>Bs. {totales.efectivoEsperado.toFixed(2)}</span>
+              <span>Bs. {efectivoEsperado.toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-gray-700 dark:text-gray-300 pt-2 border-t border-gray-200 dark:border-jkr-dark-700">
               <span>Saldo inicial QR:</span>
-              <span>Bs. {caja.saldo_inicial_qr.toFixed(2)}</span>
+              <span>Bs. {Number(caja.saldoInicialQr).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-gray-700 dark:text-gray-300">
               <span>Ventas en QR:</span>
-              <span className="text-jkr-accent-600">+ Bs. {caja.ventas_qr.toFixed(2)}</span>
+              <span className="text-jkr-accent-600">+ Bs. {Number(caja.ventasQr).toFixed(2)}</span>
             </div>
             <div className="flex justify-between font-bold text-jkr-primary-700 dark:text-jkr-primary-400 pt-2 border-t border-gray-200 dark:border-jkr-dark-700">
               <span>QR ESPERADO:</span>
-              <span>Bs. {totales.qrEsperado.toFixed(2)}</span>
+              <span>Bs. {qrEsperado.toFixed(2)}</span>
             </div>
           </div>
 
+          {/* Efectivo contado */}
           <div>
             <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
               Efectivo contado (Bs.) <span className="text-red-500">*</span>
@@ -108,6 +97,7 @@ export default function CierreCajaModal({ abierto, onCerrar, caja, onConfirmar }
             )}
           </div>
 
+          {/* QR contado */}
           <div>
             <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
               QR contado (Bs.)
@@ -135,6 +125,7 @@ export default function CierreCajaModal({ abierto, onCerrar, caja, onConfirmar }
             )}
           </div>
 
+          {/* Nota */}
           <div>
             <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
               Nota de cierre (opcional)
@@ -148,6 +139,7 @@ export default function CierreCajaModal({ abierto, onCerrar, caja, onConfirmar }
             />
           </div>
 
+          {/* Alerta de diferencia */}
           {hayDiferencia && (
             <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-lg p-3 flex items-start gap-2">
               <AlertTriangle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />

@@ -1,7 +1,7 @@
 // src/components/DashboardLayout.jsx
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
-import { ShieldCheck, Menu, X, LogOut, ChevronDown, User } from 'lucide-react';
+import { ShieldCheck, Menu, X, LogOut, ChevronDown } from 'lucide-react';
 import { obtenerMenu } from '../config/menuConfig';
 import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
@@ -15,8 +15,8 @@ export default function DashboardLayout() {
 
   const menuGroups = obtenerMenu(usuario?.rol);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 

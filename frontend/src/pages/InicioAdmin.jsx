@@ -1,68 +1,112 @@
 // src/pages/InicioAdmin.jsx
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Package, AlertTriangle, TrendingUp, Wallet, ShoppingBag,
-  BarChart3, ArrowRight, Users, ArrowDownCircle, ArrowUpCircle
+  BarChart3, ArrowRight
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
 } from 'recharts';
-import { productosMock } from '../data/productos';
-import { useMovimientos } from '../context/MovimientosContext';
-import { useCaja } from '../context/CajaContext';
+import { productosService } from '../api/productosService';
+import { movimientosService } from '../api/movimientosService';
+import { cajasService } from '../api/cajasService';
 import { useAuth } from '../context/AuthContext';
 
 export default function InicioAdmin() {
   const { usuario } = useAuth();
-  const { movimientos } = useMovimientos();
-  const { cajas, calcularTotales } = useCaja();
+  const [productos, setProductos] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
+  const [cajas, setCajas] = useState([]);
+  const [cargando, setCargando] = useState(true);
+
+  // Cargar productos
+  const cargarProductos = useCallback(async () => {
+    try {
+      const data = await productosService.listar();
+      setProductos(data);
+    } catch {
+      // silencioso
+    }
+  }, []);
+
+  // Cargar movimientos
+  const cargarMovimientos = useCallback(async () => {
+    try {
+      const data = await movimientosService.listar();
+      setMovimientos(data);
+    } catch {
+      // silencioso
+    }
+  }, []);
+
+  // Cargar cajas
+  const cargarCajas = useCallback(async () => {
+    try {
+      const data = await cajasService.listar();
+      setCajas(data);
+    } catch {
+      // silencioso
+    }
+  }, []);
+
+  // Cargar todo al montar
+  useEffect(() => {
+    const cargarTodo = async () => {
+      setCargando(true);
+      await Promise.all([cargarProductos(), cargarMovimientos(), cargarCajas()]);
+      setCargando(false);
+    };
+    cargarTodo();
+  }, [cargarProductos, cargarMovimientos, cargarCajas]);
 
   // ============ CÁLCULOS ============
-  const totalProductos = productosMock.length;
-  const stockBajo = productosMock.filter((p) => p.stock < p.stockMinimo);
-  const valorInventario = productosMock.reduce((sum, p) => sum + p.precio * p.stock, 0);
+  const totalProductos = productos.length;
+  const stockBajo = productos.filter((p) => p.stock < p.stockMinimo);
+  const valorInventario = productos.reduce((sum, p) => sum + Number(p.precio) * p.stock, 0);
 
-  // Ventas del día (movimientos SALIDA con motivo Venta de hoy)
+  // Ventas del día
   const hoy = new Date().toDateString();
   const ventasHoy = movimientos.filter(
     (m) => m.tipo === 'SALIDA' && m.motivo === 'Venta' && new Date(m.fecha).toDateString() === hoy
   );
-  const totalVentasHoy = ventasHoy.reduce((sum, m) => sum + (m.precio || 0) * m.cantidad, 0);
+  const totalVentasHoy = ventasHoy.reduce((sum, m) => sum + Number(m.precio || 0) * m.cantidad, 0);
 
-  // Cajas abiertas
+  // Cajas abiertas (desde el backend)
   const cajasAbiertas = cajas.filter((c) => c.estado === 'ABIERTA');
   const totalEnCajas = cajasAbiertas.reduce((sum, c) => {
-    const t = calcularTotales(c);
-    return sum + (t?.totalEsperado || 0);
+    const efectivo = Number(c.saldoInicialEfectivo) + Number(c.ventasEfectivo);
+    const qr = Number(c.saldoInicialQr) + Number(c.ventasQr);
+    return sum + efectivo + qr;
   }, 0);
 
-  // Top 5 productos más vendidos (últimos 30 días aprox)
+  // Top 5 productos más vendidos
   const ventasPorProducto = {};
   movimientos
     .filter((m) => m.tipo === 'SALIDA' && m.motivo === 'Venta')
     .forEach((m) => {
-      if (!ventasPorProducto[m.producto]) {
-        ventasPorProducto[m.producto] = { nombre: m.producto, cantidad: 0, total: 0 };
+      const nombre = m.producto?.nombre || m.productoNombre || m.producto || 'Desconocido';
+      if (!ventasPorProducto[nombre]) {
+        ventasPorProducto[nombre] = { nombre, cantidad: 0, total: 0 };
       }
-      ventasPorProducto[m.producto].cantidad += m.cantidad;
-      ventasPorProducto[m.producto].total += (m.precio || 0) * m.cantidad;
+      ventasPorProducto[nombre].cantidad += m.cantidad;
+      ventasPorProducto[nombre].total += Number(m.precio || 0) * m.cantidad;
     });
 
   const topProductos = Object.values(ventasPorProducto)
     .sort((a, b) => b.cantidad - a.cantidad)
     .slice(0, 5);
 
-  // Ventas de los últimos 7 días (para el gráfico)
+  // Ventas de los últimos 7 días
   const ventasSemana = [];
   const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   for (let i = 6; i >= 0; i--) {
     const dia = new Date();
     dia.setDate(dia.getDate() - i);
     const totalDia = movimientos
-      .filter((m) => m.tipo === 'SALIDA' && m.motivo === 'Venta' && 
+      .filter((m) => m.tipo === 'SALIDA' && m.motivo === 'Venta' &&
         new Date(m.fecha).toDateString() === dia.toDateString())
-      .reduce((sum, m) => sum + (m.precio || 0) * m.cantidad, 0);
+      .reduce((sum, m) => sum + Number(m.precio || 0) * m.cantidad, 0);
     ventasSemana.push({
       dia: diasSemana[dia.getDay()],
       total: totalDia,
@@ -101,6 +145,10 @@ export default function InicioAdmin() {
     },
   ];
 
+  if (cargando) {
+    return <div className="p-12 text-center text-gray-400">Cargando dashboard...</div>;
+  }
+
   return (
     <div>
       {/* Saludo */}
@@ -129,7 +177,6 @@ export default function InicioAdmin() {
 
       {/* Grid: Gráfico + Top productos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        {/* Gráfico ventas semana */}
         <div className="card p-5 lg:col-span-2">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-bold text-jkr-dark-900 dark:text-white flex items-center gap-2">
@@ -147,7 +194,7 @@ export default function InicioAdmin() {
               <XAxis dataKey="dia" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip
-                formatter={(value) => `Bs. ${value.toFixed(2)}`}
+                formatter={(value) => `Bs. ${Number(value).toFixed(2)}`}
                 contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
               />
               <Bar dataKey="total" fill="#10B981" radius={[6, 6, 0, 0]} />
@@ -155,7 +202,6 @@ export default function InicioAdmin() {
           </ResponsiveContainer>
         </div>
 
-        {/* Top productos */}
         <div className="card p-5">
           <h2 className="font-bold text-jkr-dark-900 dark:text-white mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-jkr-primary-600" />
@@ -236,14 +282,15 @@ export default function InicioAdmin() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {cajasAbiertas.map((c) => {
-              const t = calcularTotales(c);
+              const efectivoEsperado = Number(c.saldoInicialEfectivo) + Number(c.ventasEfectivo);
+              const qrEsperado = Number(c.saldoInicialQr) + Number(c.ventasQr);
               return (
                 <div key={c.id} className="bg-gray-50 dark:bg-jkr-dark-900/50 rounded-lg p-3">
                   <div className="flex justify-between items-start mb-2">
                     <div>
-                      <p className="font-medium text-jkr-dark-900 dark:text-white">{c.vendedor_nombre}</p>
+                      <p className="font-medium text-jkr-dark-900 dark:text-white">{c.vendedorNombre}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {new Date(c.fecha_apertura).toLocaleTimeString('es-ES')}
+                        {new Date(c.fechaApertura).toLocaleTimeString('es-ES')}
                       </p>
                     </div>
                     <span className="badge-success">ABIERTA</span>
@@ -251,11 +298,11 @@ export default function InicioAdmin() {
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
                       <p className="text-gray-500 dark:text-gray-400">Efectivo</p>
-                      <p className="font-bold">Bs. {t.efectivoEsperado.toFixed(2)}</p>
+                      <p className="font-bold">Bs. {efectivoEsperado.toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 dark:text-gray-400">QR</p>
-                      <p className="font-bold">Bs. {t.qrEsperado.toFixed(2)}</p>
+                      <p className="font-bold">Bs. {qrEsperado.toFixed(2)}</p>
                     </div>
                   </div>
                 </div>

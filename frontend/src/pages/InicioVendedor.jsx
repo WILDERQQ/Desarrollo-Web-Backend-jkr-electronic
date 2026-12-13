@@ -1,23 +1,64 @@
 // src/pages/InicioVendedor.jsx
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Wallet, ShoppingBag, AlertTriangle, Clock, Lock, Plus,
-  Banknote, QrCode, ArrowRight, CheckCircle2
+  Banknote, QrCode, ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useCaja } from '../context/CajaContext';
-import { productosMock } from '../data/productos';
+import { useCaja } from '../hooks/useCaja';
+import { productosService } from '../api/productosService';
+import { movimientosService } from '../api/movimientosService';
 
 export default function InicioVendedor() {
   const { usuario } = useAuth();
-  const { obtenerCajaAbierta, calcularTotales } = useCaja();
+  const { caja, cargando: cargandoCaja, cargarMiCaja } = useCaja();
+  const [productos, setProductos] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
 
-  const cajaAbierta = obtenerCajaAbierta(usuario?.id);
-  const totales = cajaAbierta ? calcularTotales(cajaAbierta) : null;
-  const ventas = cajaAbierta?.ventas || [];
+  // Cargar caja al montar
+  useEffect(() => {
+    cargarMiCaja();
+  }, [cargarMiCaja]);
 
-  // Productos con stock bajo
-  const stockBajo = productosMock.filter((p) => p.stock < p.stockMinimo);
+  // 👇 Cargar productos y movimientos
+  const cargarDatos = useCallback(async () => {
+    try {
+      const [prods, movs] = await Promise.all([
+        productosService.listar(),
+        movimientosService.listar({ tipo: 'SALIDA' }),
+      ]);
+      setProductos(prods);
+      setMovimientos(movs);
+    } catch {
+      // silencioso
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargarDatos();
+  }, [cargarDatos]);
+
+  // Cálculos
+  const ventasHoy = movimientos.filter(
+    (m) =>
+      m.motivo === 'Venta' &&
+      new Date(m.fecha).toDateString() === new Date().toDateString()
+  );
+  const totalVentasHoy = ventasHoy.reduce(
+    (sum, m) => sum + Number(m.precio || 0) * m.cantidad,
+    0
+  );
+
+  const stockBajo = productos.filter((p) => p.stock < p.stockMinimo);
+
+  // Totales de caja
+  const ventasEfectivo = caja ? Number(caja.ventasEfectivo) : 0;
+  const ventasQr = caja ? Number(caja.ventasQr) : 0;
+  const efectivoEsperado = caja
+    ? Number(caja.saldoInicialEfectivo) + ventasEfectivo
+    : 0;
 
   return (
     <div>
@@ -31,13 +72,15 @@ export default function InicioVendedor() {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
-            year: 'numeric'
+            year: 'numeric',
           })}
         </p>
       </div>
 
       {/* Estado de caja */}
-      {!cajaAbierta ? (
+      {cargandoCaja ? (
+        <div className="card p-12 text-center text-gray-400">Cargando caja...</div>
+      ) : !caja ? (
         <div className="card p-6 sm:p-8 text-center mb-6">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-yellow-100 dark:bg-yellow-900/30 rounded-full mb-4">
             <Lock className="w-10 h-10 text-yellow-600 dark:text-yellow-400" />
@@ -65,10 +108,12 @@ export default function InicioVendedor() {
                   <Wallet className="w-6 h-6 text-jkr-accent-600" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-jkr-dark-900 dark:text-white">Caja abierta</h2>
+                  <h2 className="text-lg font-bold text-jkr-dark-900 dark:text-white">
+                    Caja abierta
+                  </h2>
                   <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    Desde {new Date(cajaAbierta.fecha_apertura).toLocaleTimeString('es-ES')}
+                    Desde {new Date(caja.fechaApertura).toLocaleTimeString('es-ES')}
                   </p>
                 </div>
               </div>
@@ -84,31 +129,33 @@ export default function InicioVendedor() {
               <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
                 <p className="text-xs text-blue-700 dark:text-blue-300">Saldo inicial</p>
                 <p className="text-lg font-bold text-blue-900 dark:text-blue-200">
-                  Bs. {cajaAbierta.saldo_inicial_efectivo.toFixed(2)}
+                  Bs. {Number(caja.saldoInicialEfectivo).toFixed(2)}
                 </p>
               </div>
               <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg">
                 <p className="text-xs text-green-700 dark:text-green-300">Ventas efectivo</p>
                 <p className="text-lg font-bold text-green-900 dark:text-green-200">
-                  Bs. {cajaAbierta.ventas_efectivo.toFixed(2)}
+                  Bs. {ventasEfectivo.toFixed(2)}
                 </p>
               </div>
               <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-lg">
                 <p className="text-xs text-purple-700 dark:text-purple-300">Ventas QR</p>
                 <p className="text-lg font-bold text-purple-900 dark:text-purple-200">
-                  Bs. {cajaAbierta.ventas_qr.toFixed(2)}
+                  Bs. {ventasQr.toFixed(2)}
                 </p>
               </div>
               <div className="bg-jkr-primary-50 dark:bg-jkr-primary-900/20 p-3 rounded-lg">
-                <p className="text-xs text-jkr-primary-700 dark:text-jkr-primary-300">Efectivo esperado</p>
+                <p className="text-xs text-jkr-primary-700 dark:text-jkr-primary-300">
+                  Efectivo esperado
+                </p>
                 <p className="text-lg font-bold text-jkr-primary-900 dark:text-jkr-primary-200">
-                  Bs. {totales.efectivoEsperado.toFixed(2)}
+                  Bs. {efectivoEsperado.toFixed(2)}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Resumen de ventas del turno */}
+          {/* Resumen de ventas */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
             <div className="card p-5">
               <div className="flex items-center gap-3 mb-2">
@@ -117,11 +164,13 @@ export default function InicioVendedor() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Ventas hoy</p>
-                  <p className="text-2xl font-bold text-jkr-dark-900 dark:text-white">{ventas.length}</p>
+                  <p className="text-2xl font-bold text-jkr-dark-900 dark:text-white">
+                    {ventasHoy.length}
+                  </p>
                 </div>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Total: <strong>Bs. {totales.ventasTotales.toFixed(2)}</strong>
+                Total: <strong>Bs. {totalVentasHoy.toFixed(2)}</strong>
               </p>
             </div>
 
@@ -133,7 +182,7 @@ export default function InicioVendedor() {
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Efectivo</p>
                   <p className="text-2xl font-bold text-jkr-dark-900 dark:text-white">
-                    Bs. {cajaAbierta.ventas_efectivo.toFixed(2)}
+                    Bs. {ventasEfectivo.toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -147,50 +196,14 @@ export default function InicioVendedor() {
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">QR</p>
                   <p className="text-2xl font-bold text-jkr-dark-900 dark:text-white">
-                    Bs. {cajaAbierta.ventas_qr.toFixed(2)}
+                    Bs. {ventasQr.toFixed(2)}
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Últimas ventas del turno */}
-          {ventas.length > 0 && (
-            <div className="card overflow-hidden mb-6">
-              <div className="p-4 border-b border-gray-200 dark:border-jkr-dark-700 flex justify-between items-center">
-                <h2 className="font-bold text-jkr-dark-900 dark:text-white">Últimas ventas del turno</h2>
-                <Link to="/dashboard/mi-caja" className="text-sm text-jkr-primary-600 hover:underline">
-                  Ver todas
-                </Link>
-              </div>
-              <div className="divide-y divide-gray-200 dark:divide-jkr-dark-700">
-                {ventas.slice(-3).reverse().map((v) => (
-                  <div key={v.id} className="p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      {v.metodoPago === 'EFECTIVO' ? (
-                        <Banknote className="w-5 h-5 text-jkr-accent-600 flex-shrink-0" />
-                      ) : (
-                        <QrCode className="w-5 h-5 text-jkr-primary-600 flex-shrink-0" />
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-jkr-dark-900 dark:text-white truncate">
-                          {v.items.map((i) => `${i.cantidad}× ${i.nombre}`).join(', ')}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {new Date(v.fecha).toLocaleTimeString('es-ES')} · {v.metodoPago}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="font-bold text-jkr-accent-600 flex-shrink-0">
-                      Bs. {v.total.toFixed(2)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Recordatorio cerrar caja */}
+          {/* Recordatorio */}
           <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-lg p-4 flex items-start gap-3">
             <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
             <div>
@@ -205,7 +218,7 @@ export default function InicioVendedor() {
         </>
       )}
 
-      {/* Alertas de stock bajo (solo lectura) */}
+      {/* Alertas de stock bajo */}
       {stockBajo.length > 0 && (
         <div className="card p-5 mt-6">
           <div className="flex justify-between items-center mb-4">
@@ -213,8 +226,10 @@ export default function InicioVendedor() {
               <AlertTriangle className="w-5 h-5 text-jkr-danger" />
               Productos con stock bajo ({stockBajo.length})
             </h2>
-            <Link to="/dashboard/productos"
-              className="text-sm text-jkr-primary-600 hover:underline flex items-center gap-1">
+            <Link
+              to="/dashboard/productos"
+              className="text-sm text-jkr-primary-600 hover:underline flex items-center gap-1"
+            >
               Ver productos <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -223,11 +238,20 @@ export default function InicioVendedor() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {stockBajo.slice(0, 6).map((p) => (
-              <div key={p.id} className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-                <p className="text-sm font-medium text-jkr-dark-900 dark:text-white truncate">{p.nombre}</p>
+              <div
+                key={p.id}
+                className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3"
+              >
+                <p className="text-sm font-medium text-jkr-dark-900 dark:text-white truncate">
+                  {p.nombre}
+                </p>
                 <div className="flex justify-between text-xs mt-1">
-                  <span className="text-red-700 dark:text-red-300 font-bold">Stock: {p.stock}</span>
-                  <span className="text-gray-500 dark:text-gray-400">Mín: {p.stockMinimo}</span>
+                  <span className="text-red-700 dark:text-red-300 font-bold">
+                    Stock: {p.stock}
+                  </span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    Mín: {p.stockMinimo}
+                  </span>
                 </div>
               </div>
             ))}
