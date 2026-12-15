@@ -1,4 +1,3 @@
-// src/components/ProductoFormModal.jsx
 import { useState, useEffect } from 'react';
 import { X, Camera, Upload, ScanLine } from 'lucide-react';
 import ImagenProducto from './ImagenProducto';
@@ -17,6 +16,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
   useEffect(() => {
     if (abierto) {
       if (productoEditar) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setForm({
           codigo: productoEditar.codigo, nombre: productoEditar.nombre,
           categoria: productoEditar.categoria, ubicacion: productoEditar.ubicacion,
@@ -38,7 +38,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
     return `PROD-${num}`;
   };
 
-  // 👇 Subir imagen a Cloudinary
+  // Subir imagen a Cloudinary
   const handleSubirImagen = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -61,7 +61,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
     }
   };
 
-  // 👇 Cuando se escanea un código en el formulario
+  // Cuando se escanea un código en el formulario
   const handleCodigoEscaneado = (codigo) => {
     if (!esEdicion) {
       const existe = productosExistentes.find(

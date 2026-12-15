@@ -1,4 +1,3 @@
-// src/components/DashboardLayout.jsx
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { ShieldCheck, Menu, X, LogOut, ChevronDown } from 'lucide-react';

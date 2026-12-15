@@ -1,4 +1,3 @@
-// src/config/menuConfig.js
 import {
   LayoutDashboard,
   Package,

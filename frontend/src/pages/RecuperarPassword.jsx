@@ -36,7 +36,7 @@ export default function RecuperarPassword() {
     e.preventDefault();
     setError('');
 
-    // 👇 Validaciones de contraseña
+    // Validaciones de contraseña
     if (nuevaPassword.length < 6) {
       setError('La contraseña debe tener al menos 6 caracteres.');
       return;
@@ -46,7 +46,7 @@ export default function RecuperarPassword() {
       return;
     }
 
-    // 👇 Validar fuerza (opcional: exigir al menos "Intermedia")
+    // Validar fuerza (opcional: exigir al menos "Intermedia")
     if (!esPasswordSegura(nuevaPassword)) {
       setError('La contraseña es demasiado débil. Usa mayúsculas, números y símbolos.');
       return;
