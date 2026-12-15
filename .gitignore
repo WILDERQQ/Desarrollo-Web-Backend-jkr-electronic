@@ -17,6 +17,7 @@ yarn-error.log*
 .env.*.local
 backend/.env
 frontend/.env
+.env.k8s
 
 # Editores
 .vscode/

@@ -1,4 +1,3 @@
-// src/app.module.ts
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -10,6 +9,8 @@ import { MovimientosModule } from './movimientos/movimientos.module';
 import { ReportesModule } from './reportes/reportes.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { CajasModule } from './cajas/cajas.module';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 
 @Module({
   imports: [
@@ -59,5 +60,9 @@ import { CajasModule } from './cajas/cajas.module';
     UsuariosModule,
     CajasModule,
   ],
+
+  controllers: [AppController],
+  providers: [AppService],
+
 })
 export class AppModule {}

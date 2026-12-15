@@ -1,22 +1,37 @@
 import {
   Controller, Get, Post, Put, Patch, Delete, Body, Param,
   Query, UseGuards, ParseIntPipe, Req,
+  UploadedFile, UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductosService } from './productos.service';
 import { CreateProductoDto } from './dto/create-producto.dto';
 import { UpdateProductoDto } from './dto/update-producto.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 
 @Controller('productos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ProductosController {
-  constructor(private productosService: ProductosService) {}
+  constructor(
+    private productosService: ProductosService,
+    private cloudinaryService: CloudinaryService,
+  ) {}
 
   @Get()
   listar(@Query('ubicacion') ubicacion?: string) {
     return this.productosService.listar(ubicacion);
+  }
+
+  // 👇 upload ANTES de :id para evitar conflictos
+  @Post('upload')
+  @Roles('Administrador')
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadImage(@UploadedFile() file: Express.Multer.File) {
+    const result = await this.cloudinaryService.uploadImage(file);
+    return { url: result.secure_url };
   }
 
   @Get(':id')

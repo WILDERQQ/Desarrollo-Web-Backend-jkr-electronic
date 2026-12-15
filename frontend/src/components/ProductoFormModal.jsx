@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { X, Camera, Upload, ScanLine } from 'lucide-react';
 import ImagenProducto from './ImagenProducto';
 import EscanerModal from './EscanerModal';
+import api from '../api/cliente';
 
 const CATEGORIAS = ['Placas', 'Sensores', 'Actuadores', 'Componentes', 'Cables', 'Prototipado', 'Herramientas'];
 
@@ -10,7 +11,8 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
   const esEdicion = Boolean(productoEditar);
   const [form, setForm] = useState({ codigo: '', nombre: '', categoria: '', ubicacion: 'Tienda', stock: '', stockMinimo: '', precio: '', imagen: '' });
   const [preview, setPreview] = useState(null);
-  const [escanerAbierto, setEscanerAbierto] = useState(false); // 👈 NUEVO
+  const [escanerAbierto, setEscanerAbierto] = useState(false);
+  const [subiendo, setSubiendo] = useState(false);
 
   useEffect(() => {
     if (abierto) {
@@ -36,18 +38,31 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
     return `PROD-${num}`;
   };
 
-  const handleFoto = (e) => {
+  // 👇 Subir imagen a Cloudinary
+  const handleSubirImagen = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setPreview(url);
-      setForm({ ...form, imagen: url });
+    if (!file) return;
+
+    setSubiendo(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const { data } = await api.post('/productos/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      setPreview(data.url);
+      setForm({ ...form, imagen: data.url });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error al subir la imagen');
+    } finally {
+      setSubiendo(false);
     }
   };
 
-  // 👇 NUEVO: Cuando se escanea un código en el formulario
+  // 👇 Cuando se escanea un código en el formulario
   const handleCodigoEscaneado = (codigo) => {
-    // Verifica si ya existe (solo si no estamos editando)
     if (!esEdicion) {
       const existe = productosExistentes.find(
         (p) => p.codigo.toLowerCase() === codigo.toLowerCase()
@@ -111,14 +126,30 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
               <div className="flex-1 w-full space-y-2">
                 <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-jkr-primary-400 dark:border-jkr-primary-600 text-jkr-primary-600 dark:text-jkr-primary-400 rounded-lg font-medium hover:bg-jkr-primary-50 dark:hover:bg-jkr-primary-900/20 cursor-pointer">
                   <Upload className="w-5 h-5" />
-                  <span>Subir imagen</span>
-                  <input type="file" accept="image/*" onChange={handleFoto} className="hidden" />
+                  <span>{subiendo ? 'Subiendo...' : 'Subir imagen'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleSubirImagen}
+                    className="hidden"
+                    disabled={subiendo}
+                  />
                 </label>
                 <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-jkr-accent-400 dark:border-jkr-accent-600 text-jkr-accent-600 dark:text-jkr-accent-400 rounded-lg font-medium hover:bg-jkr-accent-50 dark:hover:bg-jkr-accent-900/20 cursor-pointer sm:hidden">
                   <Camera className="w-5 h-5" />
                   <span>Tomar foto</span>
-                  <input type="file" accept="image/*" capture="environment" onChange={handleFoto} className="hidden" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleSubirImagen}
+                    className="hidden"
+                    disabled={subiendo}
+                  />
                 </label>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Sube una foto del producto (JPG, PNG). Se guardará en Cloudinary.
+                </p>
               </div>
             </div>
           </div>
@@ -144,7 +175,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
             </p>
           </div>
 
-          {/* Resto del formulario igual */}
+          {/* Nombre y Categoría */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
@@ -167,6 +198,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
             </div>
           </div>
 
+          {/* Ubicación */}
           <div>
             <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
               Ubicación <span className="text-red-500">*</span>
@@ -183,6 +215,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
             </div>
           </div>
 
+          {/* Stock y Stock mínimo */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
@@ -202,6 +235,7 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
             </div>
           </div>
 
+          {/* Precio */}
           <div>
             <label className="block text-sm font-medium text-jkr-dark-900 dark:text-white mb-1">
               Precio unitario (Bs.) <span className="text-red-500">*</span>
@@ -217,20 +251,20 @@ export default function ProductoFormModal({ abierto, onCerrar, onGuardar, produc
               Cancelar
             </button>
             <button type="submit"
-              className="flex-1 bg-jkr-primary-600 hover:bg-jkr-primary-700 text-white px-4 py-2.5 rounded-lg font-medium">
+              disabled={subiendo}
+              className="flex-1 bg-jkr-primary-600 hover:bg-jkr-primary-700 text-white px-4 py-2.5 rounded-lg font-medium disabled:opacity-50">
               {esEdicion ? 'Guardar cambios' : 'Crear producto'}
             </button>
           </div>
         </form>
       </div>
 
-      {/* 👇 Escáner dentro del formulario */}
+      {/* Escáner dentro del formulario */}
       <EscanerModal
         abierto={escanerAbierto}
         onCerrar={() => setEscanerAbierto(false)}
         productos={productosExistentes}
         onAccion={(accion, prod) => {
-          // Solo nos interesa el código escaneado
           if (accion === 'nuevo' || accion === 'codigo') {
             handleCodigoEscaneado(prod.codigo);
           } else if (prod.codigo) {
