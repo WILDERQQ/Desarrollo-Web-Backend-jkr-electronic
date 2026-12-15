@@ -26,6 +26,14 @@ export class Usuario {
   @Column({ type: 'timestamp', nullable: true })
   bloqueadoHasta: Date | null;
 
+  
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  resetToken: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  resetTokenExpira: Date | null;
+
   @CreateDateColumn()
   fechaCreacion: Date;
+
 }

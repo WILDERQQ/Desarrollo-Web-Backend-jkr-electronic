@@ -21,4 +21,14 @@ export const authService = {
   async logout() {
     await api.post('/auth/logout');
   },
+
+  async solicitarRecuperacion(email) {
+    const { data } = await api.post('/auth/recuperar', { email });
+    return data;
+  },
+
+  async resetPassword(email, codigo, nuevaPassword) {
+    const { data } = await api.post('/auth/reset', { email, codigo, nuevaPassword });
+    return data;
+  },
 };

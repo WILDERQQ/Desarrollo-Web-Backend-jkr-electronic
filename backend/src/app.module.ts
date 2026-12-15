@@ -25,7 +25,7 @@ import { CajasModule } from './cajas/cajas.module';
       useFactory: (config: ConfigService) => {
         const databaseUrl = config.get<string>('DATABASE_URL');
 
-        // Si existe DATABASE_URL (Render/Neon), úsala
+        // DATABASE_URL (Render/Neon), úsar
         if (databaseUrl) {
           return {
             type: 'postgres',
@@ -36,7 +36,7 @@ import { CajasModule } from './cajas/cajas.module';
           };
         }
 
-        // Si NO existe (local), usa las variables individuales
+        // Si NO existe (local)
         return {
           type: 'postgres',
           host: config.get<string>('DB_HOST') ?? 'localhost',

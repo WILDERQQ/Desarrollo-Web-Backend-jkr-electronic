@@ -6,6 +6,9 @@ import { LoginDto } from './dto/login.dto';
 import { CaptchaService } from '../captcha/captcha.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
+import { RecuperarDto } from './dto/recuperar.dto';
+import { ResetDto } from './dto/reset.dto';
+
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -59,5 +62,15 @@ export class AuthController {
     const ip = req.ip;
     const browser = req.headers['user-agent'];
     return this.authService.logout(req.user.id, ip, browser);
+  }
+
+  @Post('recuperar')
+  async recuperar(@Body() dto: RecuperarDto) {
+    return this.authService.solicitarRecuperacion(dto.email);
+  }
+
+  @Post('reset')
+  async reset(@Body() dto: ResetDto) {
+    return this.authService.resetPassword(dto);
   }
 }

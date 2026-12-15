@@ -8,6 +8,9 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 
+import { randomBytes } from 'crypto';
+import { NotFoundException } from '@nestjs/common';
+
 const INTENTOS_MAXIMOS = 3;
 const BLOQUEO_MINUTOS = 1; 
 
@@ -141,5 +144,44 @@ export class AuthService {
       });
     }
     return { mensaje: 'Sesión cerrada' };
+  }
+
+  async solicitarRecuperacion(email: string) {
+    const usuario = await this.usuariosRepo.findOne({ where: { email } });
+    if (!usuario) {
+      throw new NotFoundException('No existe un usuario con ese correo');
+    }
+
+    // Generar código aleatorio de 6 caracteres (A-Z y 0-9)
+    const codigo = randomBytes(3).toString('hex').toUpperCase(); // ej: A3F9B2
+
+    usuario.resetToken = codigo;
+    usuario.resetTokenExpira = new Date(Date.now() + 15 * 60 * 1000); // 15 minutos
+    await this.usuariosRepo.save(usuario);
+
+    return { codigo };
+  }
+
+  async resetPassword(dto: { email: string; codigo: string; nuevaPassword: string }) {
+    const usuario = await this.usuariosRepo.findOne({ where: { email: dto.email } });
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    if (!usuario.resetToken || usuario.resetToken !== dto.codigo.toUpperCase()) {
+      throw new BadRequestException('Código incorrecto');
+    }
+
+    if (!usuario.resetTokenExpira || new Date() > usuario.resetTokenExpira) {
+      throw new BadRequestException('Código expirado. Solicita uno nuevo');
+    }
+
+    // Encriptar nueva contraseña
+    usuario.password = await bcrypt.hash(dto.nuevaPassword, 10);
+    usuario.resetToken = null;
+    usuario.resetTokenExpira = null;
+    await this.usuariosRepo.save(usuario);
+
+    return { mensaje: 'Contraseña actualizada correctamente' };
   }
 }
