@@ -21,17 +21,33 @@ import { CajasModule } from './cajas/cajas.module';
 
     // 2. TypeOrmModule usa ConfigService inyectado
     TypeOrmModule.forRootAsync({
-      inject: [ConfigService], // arreglo, no valor suelto
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST'),
-        port: parseInt(config.get<string>('DB_PORT') ?? '5432', 10),
-        username: config.get<string>('DB_USERNAME'),
-        password: config.get<string>('DB_PASSWORD'),
-        database: config.get<string>('DB_NAME'),
-        autoLoadEntities: true,
-        synchronize: true, // Solo desarrollo
-      }),
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const databaseUrl = config.get<string>('DATABASE_URL');
+
+        // Si existe DATABASE_URL (Render/Neon), úsala
+        if (databaseUrl) {
+          return {
+            type: 'postgres',
+            url: databaseUrl,
+            ssl: { rejectUnauthorized: false }, // Requerido por Render
+            autoLoadEntities: true,
+            synchronize: true,
+          };
+        }
+
+        // Si NO existe (local), usa las variables individuales
+        return {
+          type: 'postgres',
+          host: config.get<string>('DB_HOST') ?? 'localhost',
+          port: parseInt(config.get<string>('DB_PORT') ?? '5432', 10),
+          username: config.get<string>('DB_USERNAME') ?? 'postgres',
+          password: config.get<string>('DB_PASSWORD') ?? 'postgres',
+          database: config.get<string>('DB_NAME') ?? 'jkr_inventory',
+          autoLoadEntities: true,
+          synchronize: true,
+        };
+      },
     }),
 
     CaptchaModule,
