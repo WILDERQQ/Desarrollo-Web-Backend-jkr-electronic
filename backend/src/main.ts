@@ -7,7 +7,11 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }));
-  app.enableCors({ origin: 'http://localhost:5173', credentials: true, allowedHeaders: 'Content-Type,Authorization' });
+  app.enableCors({ 
+    origin: [
+      'http://localhost:5173',
+      'https://jkr-electronic-ttau.vercel.app'
+    ], credentials: true, allowedHeaders: 'Content-Type, Authorization', });
 
   // Swagger
   const config = new DocumentBuilder()
