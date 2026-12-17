@@ -1,5 +1,5 @@
 // src/components/EscanerModal.jsx
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Camera, X, ShoppingCart, ArrowUpCircle, Pencil, Plus
 } from 'lucide-react';
@@ -16,34 +16,22 @@ export default function EscanerModal({
   const [codigoLeido, setCodigoLeido] = useState(null);
   const [productoEncontrado, setProductoEncontrado] = useState(null);
   const [error, setError] = useState('');
-  const [key, setKey] = useState(0); // 👈 para forzar nuevo contenedor
-  const scannerRef = useRef(null);
 
   useEffect(() => {
     if (!abierto) return;
 
     let html5QrCode = null;
     let cancelado = false;
-    // 👇 ID único por cada intento (evita conflictos de contenedor)
-    const qrContainerId = `qr-reader-container-${key}`;
+    const qrContainerId = 'qr-reader-container';
 
     const iniciar = async () => {
       try {
         html5QrCode = new Html5Qrcode(qrContainerId);
-        scannerRef.current = html5QrCode;
-
         await html5QrCode.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 250, height: 250 } },
           (decodedText) => {
             if (cancelado) return;
-
-            // Detener y limpiar de forma segura
-            html5QrCode
-              .stop()
-              .then(() => html5QrCode.clear())
-              .catch(() => {});
-
             setCodigoLeido(decodedText);
             const encontrado = productos.find(
               (p) => p.codigo.toLowerCase() === decodedText.toLowerCase()
@@ -54,9 +42,7 @@ export default function EscanerModal({
         );
         setError('');
       } catch {
-        if (!cancelado) {
-          setError('No se pudo acceder a la cámara. Verifica los permisos.');
-        }
+        if (!cancelado) setError('No se pudo acceder a la cámara. Verifica los permisos.');
       }
     };
 
@@ -71,14 +57,17 @@ export default function EscanerModal({
           .catch(() => {});
       }
     };
-  }, [abierto, productos, key]);
+  }, [abierto, productos]);
 
   const reiniciar = () => {
-    // 👇 Limpiamos el estado y forzamos un nuevo contenedor
     setCodigoLeido(null);
     setProductoEncontrado(null);
     setError('');
-    setKey((k) => k + 1); // 👈 nuevo ID de contenedor
+    // 👇 Recargamos el modal para reiniciar el escáner (sin recargar la página)
+    onCerrar();
+    setTimeout(() => {
+      // No forzamos reapertura aquí; el usuario vuelve a abrir el modal
+    }, 100);
   };
 
   if (!abierto) return null;
@@ -90,9 +79,9 @@ export default function EscanerModal({
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-      <div className="bg-white dark:bg-jkr-dark-800 rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-jkr-dark-800 rounded-xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-jkr-dark-700 sticky top-0 bg-white dark:bg-jkr-dark-800 z-10">
+        <div className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-jkr-dark-700 flex-shrink-0">
           <div className="flex items-center gap-2">
             <Camera className="w-5 h-5 text-jkr-primary-600" />
             <h2 className="font-bold text-jkr-dark-900 dark:text-white">
@@ -104,36 +93,39 @@ export default function EscanerModal({
           </button>
         </div>
 
-        {/* Cámara / Código detectado */}
+        {/* 👇 Zona de cámara CON SCROLL */}
         <div
-          className="relative bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"
-          style={{ minHeight: '280px', maxHeight: '320px' }}
+          className="relative bg-gradient-to-br from-gray-800 to-gray-900 overflow-y-auto"
+          style={{ height: '320px' }}
         >
-          {codigoLeido ? (
-            <div className="text-center text-white">
-              <p className="text-xs text-gray-400 mb-1">Código detectado:</p>
-              <p className="text-xl font-mono font-bold">{codigoLeido}</p>
-            </div>
-          ) : error ? (
-            <div className="text-center text-white p-4">
-              <p className="text-sm text-red-300 mb-2">{error}</p>
-              <p className="text-xs text-gray-400">
-                Asegúrate de dar permisos de cámara al navegador.
-              </p>
-            </div>
-          ) : (
-            // 👇 Contenedor con ID único por cada intento
-            <div
-              id={`qr-reader-container-${key}`}
-              key={key}
-              className="w-full h-full"
-              style={{ maxHeight: '320px' }}
-            />
-          )}
+          <div style={{ minHeight: '500px' }} className="flex flex-col items-center justify-center p-4">
+            {error ? (
+              <div className="text-center text-white p-4">
+                <p className="text-sm text-red-300 mb-2">{error}</p>
+                <p className="text-xs text-gray-400">
+                  Asegúrate de dar permisos de cámara al navegador.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div
+                  id="qr-reader-container"
+                  className="w-full"
+                  style={{ minHeight: '280px' }}
+                />
+                {codigoLeido && (
+                  <div className="text-center text-white mt-4">
+                    <p className="text-xs text-gray-400 mb-1">Código detectado:</p>
+                    <p className="text-xl font-mono font-bold">{codigoLeido}</p>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         {/* Controles */}
-        <div className="p-4 space-y-3">
+        <div className="p-4 space-y-3 overflow-y-auto flex-shrink-0 border-t border-gray-200 dark:border-jkr-dark-700">
           {!codigoLeido && !error && (
             <p className="text-center text-sm text-gray-500 dark:text-gray-400">
               Apunta la cámara al código de barras o QR...
