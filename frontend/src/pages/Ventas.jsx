@@ -104,7 +104,7 @@ export default function Ventas() {
             {/* Escritorio */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
+                <thead className="bg-jkr-accent-300 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
                   <tr>
                     <th className="text-left px-4 py-3">Producto</th>
                     <th className="text-left px-4 py-3">Código</th>

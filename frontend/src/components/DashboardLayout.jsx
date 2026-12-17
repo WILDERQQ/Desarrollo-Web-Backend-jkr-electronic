@@ -20,7 +20,7 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-jkr-dark-50 dark:bg-jkr-dark-900">
+    <div className="min-h-screen flex bg-jkr-dark-200 dark:bg-jkr-dark-900">
       {/* Overlay móvil */}
       {sidebarAbierto && (
         <div
@@ -122,7 +122,7 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="md:hidden">
+            <div className="md:aspect-auto">
               <ThemeToggle />
             </div>
 

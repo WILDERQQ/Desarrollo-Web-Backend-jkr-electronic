@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, KeyRound, Lock, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Mail, KeyRound, Lock, CheckCircle2 } from 'lucide-react';
 import { authService } from '../api/authService';
 import PasswordStrength from '../components/PasswordStrength';
 
@@ -8,11 +8,9 @@ export default function RecuperarPassword() {
   const navigate = useNavigate();
   const [paso, setPaso] = useState(1);
   const [email, setEmail] = useState('');
-  const [codigoGenerado, setCodigoGenerado] = useState('');
   const [codigoIngresado, setCodigoIngresado] = useState('');
   const [nuevaPassword, setNuevaPassword] = useState('');
   const [confirmarPassword, setConfirmarPassword] = useState('');
-  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [error, setError] = useState('');
   const [exito, setExito] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -22,8 +20,7 @@ export default function RecuperarPassword() {
     setError('');
     setCargando(true);
     try {
-      const data = await authService.solicitarRecuperacion(email);
-      setCodigoGenerado(data.codigo);
+      await authService.solicitarRecuperacion(email);
       setPaso(2);
     } catch (err) {
       setError(err.response?.data?.message || 'Error al solicitar recuperación');
@@ -36,7 +33,6 @@ export default function RecuperarPassword() {
     e.preventDefault();
     setError('');
 
-    // Validaciones de contraseña
     if (nuevaPassword.length < 6) {
       setError('La contraseña debe tener al menos 6 caracteres.');
       return;
@@ -45,8 +41,6 @@ export default function RecuperarPassword() {
       setError('Las contraseñas no coinciden.');
       return;
     }
-
-    // Validar fuerza (opcional: exigir al menos "Intermedia")
     if (!esPasswordSegura(nuevaPassword)) {
       setError('La contraseña es demasiado débil. Usa mayúsculas, números y símbolos.');
       return;
@@ -95,7 +89,7 @@ export default function RecuperarPassword() {
         {paso === 1 && (
           <form onSubmit={handleSolicitar} className="space-y-4">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Ingresa tu correo y te mostraremos un código para recuperar tu contraseña.
+              Ingresa tu correo y te enviaremos un código de verificación.
             </p>
             <div className="relative">
               <Mail className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
@@ -118,7 +112,7 @@ export default function RecuperarPassword() {
               disabled={cargando}
               className="w-full bg-jkr-primary-600 hover:bg-jkr-primary-700 text-white py-2.5 rounded-lg font-medium disabled:opacity-50"
             >
-              {cargando ? 'Generando código...' : 'Solicitar código'}
+              {cargando ? 'Enviando...' : 'Enviar código'}
             </button>
           </form>
         )}
@@ -126,14 +120,8 @@ export default function RecuperarPassword() {
         {paso === 2 && (
           <>
             <div className="bg-jkr-accent-50 dark:bg-jkr-accent-900/20 border-2 border-jkr-accent-500 rounded-lg p-4 mb-4 text-center">
-              <p className="text-xs text-jkr-accent-700 dark:text-jkr-accent-300 mb-1">
-                Tu código de recuperación es:
-              </p>
-              <p className="text-2xl font-bold font-mono text-jkr-accent-700 dark:text-jkr-accent-300 tracking-widest">
-                {codigoGenerado}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                Válido por 15 minutos. Cópialo y úsalo abajo.
+              <p className="text-sm text-jkr-accent-700 dark:text-jkr-accent-300">
+                📧 Revisa tu correo (<strong>{email}</strong>) y copia el código que te enviamos.
               </p>
             </div>
 
@@ -162,23 +150,15 @@ export default function RecuperarPassword() {
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
                   <input
-                    type={mostrarPassword ? 'text' : 'password'}
+                    type="password"
                     value={nuevaPassword}
                     onChange={(e) => setNuevaPassword(e.target.value)}
                     required
                     minLength={6}
-                    className="input-field pl-10 pr-10"
+                    className="input-field pl-10"
                     placeholder="Mínimo 6 caracteres"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setMostrarPassword(!mostrarPassword)}
-                    className="absolute right-3 top-3 text-gray-400"
-                  >
-                    {mostrarPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
                 </div>
-                {/* 👇 Indicador de fuerza */}
                 <PasswordStrength password={nuevaPassword} />
               </div>
 
@@ -227,7 +207,6 @@ export default function RecuperarPassword() {
   );
 }
 
-// 👇 Función auxiliar: valida que la contraseña sea al menos "Intermedia"
 function esPasswordSegura(pwd) {
   let puntos = 0;
   if (pwd.length >= 6) puntos++;
@@ -235,5 +214,5 @@ function esPasswordSegura(pwd) {
   if (/[A-Z]/.test(pwd)) puntos++;
   if (/[0-9]/.test(pwd)) puntos++;
   if (/[^A-Za-z0-9]/.test(pwd)) puntos++;
-  return puntos >= 3; // Intermedia o Fuerte
+  return puntos >= 3;
 }

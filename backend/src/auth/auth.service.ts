@@ -11,6 +11,8 @@ import { AuditoriaService } from '../auditoria/auditoria.service';
 import { randomBytes } from 'crypto';
 import { NotFoundException } from '@nestjs/common';
 
+import { MailService } from '../mail/mail.service';
+
 const INTENTOS_MAXIMOS = 3;
 const BLOQUEO_MINUTOS = 1; 
 
@@ -21,6 +23,7 @@ export class AuthService {
     private usuariosRepo: Repository<Usuario>,
     private jwtService: JwtService,
     private auditoriaService: AuditoriaService,
+    private mailService: MailService,
   ) {}
 
   // ============ REGISTRO ============
@@ -159,7 +162,10 @@ export class AuthService {
     usuario.resetTokenExpira = new Date(Date.now() + 15 * 60 * 1000); // 15 minutos
     await this.usuariosRepo.save(usuario);
 
-    return { codigo };
+    //Enviar correo con el código
+    await this.mailService.enviarCodigoRecuperacion(email, codigo);
+
+    return { mensaje: 'Se ha enviado un correo con el código de recuperación' };
   }
 
   async resetPassword(dto: { email: string; codigo: string; nuevaPassword: string }) {

@@ -219,7 +219,7 @@ export default function Usuarios() {
 
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
+                  <thead className="bg-jkr-accent-200 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
                     <tr>
                       <th className="text-left px-4 py-3">Usuario</th>
                       <th className="text-left px-4 py-3">Correo</th>
@@ -287,7 +287,7 @@ export default function Usuarios() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
+              <thead className="bg-jkr-primary-300 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
                 <tr>
                   <th className="text-left px-4 py-3">Usuario</th>
                   <th className="text-left px-4 py-3">Evento</th>

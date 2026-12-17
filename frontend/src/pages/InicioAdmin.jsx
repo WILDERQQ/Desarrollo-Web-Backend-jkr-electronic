@@ -285,7 +285,7 @@ export default function InicioAdmin() {
               const efectivoEsperado = Number(c.saldoInicialEfectivo) + Number(c.ventasEfectivo);
               const qrEsperado = Number(c.saldoInicialQr) + Number(c.ventasQr);
               return (
-                <div key={c.id} className="bg-gray-50 dark:bg-jkr-dark-900/50 rounded-lg p-3">
+                <div key={c.id} className="bg-gray-100 dark:bg-jkr-dark-900/50 rounded-lg p-3">
                   <div className="flex justify-between items-start mb-2">
                     <div>
                       <p className="font-medium text-jkr-dark-900 dark:text-white">{c.vendedorNombre}</p>

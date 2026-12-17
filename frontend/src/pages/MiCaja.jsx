@@ -115,25 +115,25 @@ export default function MiCaja() {
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
+              <div className="bg-blue-200 dark:bg-blue-900/20 p-3 rounded-lg">
                 <p className="text-xs text-blue-700 dark:text-blue-300">Saldo inicial</p>
                 <p className="text-lg font-bold text-blue-900 dark:text-blue-200">
                   Bs. {Number(caja.saldoInicialEfectivo).toFixed(2)}
                 </p>
               </div>
-              <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg">
+              <div className="bg-green-200 dark:bg-green-900/20 p-3 rounded-lg">
                 <p className="text-xs text-green-700 dark:text-green-300">Ventas efectivo</p>
                 <p className="text-lg font-bold text-green-900 dark:text-green-200">
                   Bs. {Number(caja.ventasEfectivo).toFixed(2)}
                 </p>
               </div>
-              <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-lg">
+              <div className="bg-purple-200 dark:bg-purple-900/20 p-3 rounded-lg">
                 <p className="text-xs text-purple-700 dark:text-purple-300">Ventas QR</p>
                 <p className="text-lg font-bold text-purple-900 dark:text-purple-200">
                   Bs. {Number(caja.ventasQr).toFixed(2)}
                 </p>
               </div>
-              <div className="bg-jkr-primary-50 dark:bg-jkr-primary-900/20 p-3 rounded-lg">
+              <div className="bg-jkr-primary-200 dark:bg-jkr-primary-900/20 p-3 rounded-lg">
                 <p className="text-xs text-jkr-primary-700 dark:text-jkr-primary-300">Efectivo esperado</p>
                 <p className="text-lg font-bold text-jkr-primary-900 dark:text-jkr-primary-200">
                   Bs. {totales.efectivoEsperado.toFixed(2)}

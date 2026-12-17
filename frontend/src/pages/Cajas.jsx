@@ -101,11 +101,11 @@ export default function Cajas() {
                     <span className="badge-success">ABIERTA</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-sm mb-3">
-                    <div className="bg-gray-50 dark:bg-jkr-dark-900/50 p-2 rounded">
+                    <div className="bg-gray-200 dark:bg-jkr-dark-900/50 p-2 rounded">
                       <p className="text-xs text-gray-500 dark:text-gray-400">Efectivo esperado</p>
                       <p className="font-bold">Bs. {t.efectivoEsperado.toFixed(2)}</p>
                     </div>
-                    <div className="bg-gray-50 dark:bg-jkr-dark-900/50 p-2 rounded">
+                    <div className="bg-gray-200 dark:bg-jkr-dark-900/50 p-2 rounded">
                       <p className="text-xs text-gray-500 dark:text-gray-400">QR esperado</p>
                       <p className="font-bold">Bs. {t.qrEsperado.toFixed(2)}</p>
                     </div>

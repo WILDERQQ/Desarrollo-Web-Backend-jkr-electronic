@@ -76,6 +76,13 @@ export default {
           '100%': { transform: 'translateX(0)' },
         },
       },
+
+      fontSize: {
+        'sm': ['0.95rem', { lineHeight: '1.4' }],
+        'base': ['1.05rem', { lineHeight: '1.5' }],
+        'lg': ['1.2rem', { lineHeight: '1.6' }],
+        'xl': ['1.4rem', { lineHeight: '1.6' }],
+      },
     },
   },
   plugins: [],
