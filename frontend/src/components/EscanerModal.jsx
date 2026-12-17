@@ -16,13 +16,15 @@ export default function EscanerModal({
   const [codigoLeido, setCodigoLeido] = useState(null);
   const [productoEncontrado, setProductoEncontrado] = useState(null);
   const [error, setError] = useState('');
+  const [intento, setIntento] = useState(0);
 
+  // 👇 Iniciar/Reiniciar cámara (sin setState directo dentro del efecto)
   useEffect(() => {
     if (!abierto) return;
 
     let html5QrCode = null;
     let cancelado = false;
-    const qrContainerId = 'qr-reader-container';
+    const qrContainerId = `qr-reader-container-${intento}`;
 
     const iniciar = async () => {
       try {
@@ -42,7 +44,9 @@ export default function EscanerModal({
         );
         setError('');
       } catch {
-        if (!cancelado) setError('No se pudo acceder a la cámara. Verifica los permisos.');
+        if (!cancelado) {
+          setError('No se pudo acceder a la cámara. Verifica los permisos.');
+        }
       }
     };
 
@@ -57,24 +61,29 @@ export default function EscanerModal({
           .catch(() => {});
       }
     };
-  }, [abierto, productos]);
+  }, [abierto, productos, intento]);
 
+  // 👇 Cerrar y resetear estado (aquí sí es válido setState)
+  const handleCerrar = () => {
+    setCodigoLeido(null);
+    setProductoEncontrado(null);
+    setError('');
+    onCerrar();
+  };
+
+  // 👇 Reiniciar cámara (no cierra el modal)
   const reiniciar = () => {
     setCodigoLeido(null);
     setProductoEncontrado(null);
     setError('');
-    // 👇 Recargamos el modal para reiniciar el escáner (sin recargar la página)
-    onCerrar();
-    setTimeout(() => {
-      // No forzamos reapertura aquí; el usuario vuelve a abrir el modal
-    }, 100);
+    setIntento((n) => n + 1);
   };
 
   if (!abierto) return null;
 
   const usarCodigo = () => {
     onAccion('codigo', { codigo: codigoLeido });
-    onCerrar();
+    handleCerrar();
   };
 
   return (
@@ -88,12 +97,12 @@ export default function EscanerModal({
               {modoFormulario ? 'Escanear código' : 'Escanear producto'}
             </h2>
           </div>
-          <button onClick={onCerrar} className="p-1 hover:bg-gray-100 dark:hover:bg-jkr-dark-700 rounded">
+          <button onClick={handleCerrar} className="p-1 hover:bg-gray-100 dark:hover:bg-jkr-dark-700 rounded">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* 👇 Zona de cámara CON SCROLL */}
+        {/* Zona de cámara con scroll */}
         <div
           className="relative bg-gradient-to-br from-gray-800 to-gray-900 overflow-y-auto"
           style={{ height: '320px' }}
@@ -109,7 +118,8 @@ export default function EscanerModal({
             ) : (
               <>
                 <div
-                  id="qr-reader-container"
+                  id={`qr-reader-container-${intento}`}
+                  key={intento}
                   className="w-full"
                   style={{ minHeight: '280px' }}
                 />
@@ -148,21 +158,21 @@ export default function EscanerModal({
                 Stock: {productoEncontrado.stock} · Ubicación: {productoEncontrado.ubicacion} · Bs. {Number(productoEncontrado.precio).toFixed(2)}
               </p>
               <div className={`grid gap-2 mt-3 ${soloVenta ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                <button onClick={() => { onAccion('venta', productoEncontrado); onCerrar(); }}
+                <button onClick={() => { onAccion('venta', productoEncontrado); handleCerrar(); }}
                   className="flex items-center justify-center gap-1 px-3 py-2 bg-green-600 text-white rounded-lg text-xs font-medium hover:bg-green-700">
                   <ShoppingCart className="w-4 h-4" /> Agregar a venta
                 </button>
                 {!soloVenta && (
                   <>
-                    <button onClick={() => { onAccion('salida', productoEncontrado); onCerrar(); }}
+                    <button onClick={() => { onAccion('salida', productoEncontrado); handleCerrar(); }}
                       className="flex items-center justify-center gap-1 px-3 py-2 bg-red-600 text-white rounded-lg text-xs font-medium hover:bg-red-700">
                       <ArrowUpCircle className="w-4 h-4" /> Agregar a salida
                     </button>
-                    <button onClick={() => { onAccion('editar', productoEncontrado); onCerrar(); }}
+                    <button onClick={() => { onAccion('editar', productoEncontrado); handleCerrar(); }}
                       className="flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700">
                       <Pencil className="w-4 h-4" /> Editar
                     </button>
-                    <button onClick={() => { onAccion('aumentar', productoEncontrado); onCerrar(); }}
+                    <button onClick={() => { onAccion('aumentar', productoEncontrado); handleCerrar(); }}
                       className="flex items-center justify-center gap-1 px-3 py-2 bg-jkr-accent-600 text-white rounded-lg text-xs font-medium hover:bg-jkr-accent-700">
                       <Plus className="w-4 h-4" /> Aumentar stock
                     </button>
@@ -181,7 +191,7 @@ export default function EscanerModal({
                 El código <strong>{codigoLeido}</strong> no está registrado.
               </p>
               {!soloVenta ? (
-                <button onClick={() => { onAccion('nuevo', { codigo: codigoLeido }); onCerrar(); }}
+                <button onClick={() => { onAccion('nuevo', { codigo: codigoLeido }); handleCerrar(); }}
                   className="mt-3 w-full flex items-center justify-center gap-1 px-3 py-2 bg-yellow-600 text-white rounded-lg text-sm font-medium hover:bg-yellow-700">
                   <Plus className="w-4 h-4" /> Registrar nuevo producto
                 </button>
@@ -199,7 +209,7 @@ export default function EscanerModal({
             </button>
           )}
 
-          <button onClick={onCerrar}
+          <button onClick={handleCerrar}
             className="w-full px-4 py-2.5 border border-gray-300 dark:border-jkr-dark-600 rounded-lg text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-jkr-dark-700">
             Cerrar
           </button>
