@@ -1,5 +1,5 @@
 // src/components/EscanerModal.jsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Camera, X, ShoppingCart, ArrowUpCircle, Pencil, Plus
 } from 'lucide-react';
@@ -16,6 +16,7 @@ export default function EscanerModal({
   const [codigoLeido, setCodigoLeido] = useState(null);
   const [productoEncontrado, setProductoEncontrado] = useState(null);
   const [error, setError] = useState('');
+  const scannerRef = useRef(null);
 
   useEffect(() => {
     if (!abierto) return;
@@ -27,11 +28,20 @@ export default function EscanerModal({
     const iniciar = async () => {
       try {
         html5QrCode = new Html5Qrcode(qrContainerId);
+        scannerRef.current = html5QrCode;
+
         await html5QrCode.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 250, height: 250 } },
           (decodedText) => {
             if (cancelado) return;
+
+            // 👇 Detener y limpiar el escáner INMEDIATAMENTE
+            html5QrCode
+              .stop()
+              .then(() => html5QrCode.clear())
+              .catch(() => {});
+
             setCodigoLeido(decodedText);
             const encontrado = productos.find(
               (p) => p.codigo.toLowerCase() === decodedText.toLowerCase()
@@ -93,7 +103,6 @@ export default function EscanerModal({
           className="relative bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"
           style={{ minHeight: '280px', maxHeight: '320px' }}
         >
-          {/* 👇 Si hay código leído, ocultamos la cámara y mostramos el mensaje */}
           {codigoLeido ? (
             <div className="text-center text-white">
               <p className="text-xs text-gray-400 mb-1">Código detectado:</p>
