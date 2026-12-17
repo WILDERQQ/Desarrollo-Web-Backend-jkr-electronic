@@ -2,6 +2,26 @@
 
 Sistema web completo para la gestión de inventario de componentes de robótica y electrónica, desarrollado para el negocio real **JKR Electronic**.
 
+## 📋 Tabla de Contenidos
+
+- [Descripción](#-descripción)
+- [Objetivo](#-objetivo)
+- [Características](#-características)
+- [Tecnologías](#-tecnologías)
+- [Arquitectura](#-arquitectura)
+- [Roles y Permisos](#-roles-y-permisos)
+- [Instalación](#-instalación)
+- [Credenciales de Prueba](#-credenciales-de-prueba)
+- [Capturas de Pantalla](#-capturas-de-pantalla)
+- [Docker y Kubernetes](#-docker-y-kubernetes)
+- [Despliegue en Producción](#-despliegue-en-producción)
+- [Estado del Proyecto](#-estado-del-proyecto)
+- [Estructura del Proyecto](#-estructura-del-proyecto)
+- [Contexto Académico](#-contexto-académico)
+- [Autor](#-autor)
+
+---
+
 ## 📖 Descripción
 
 **JKR Electronic** es un sistema de gestión de inventario para un negocio real de venta de componentes de robótica. Permite controlar stock en dos ubicaciones (Tienda y Almacén), registrar ventas con métodos de pago Efectivo/QR, gestionar cajas diarias con arqueo, generar reportes PDF con vista previa, visualizar estadísticas en tiempo real y usar un agente inteligente con IA.
