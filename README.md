@@ -1,4 +1,4 @@
-# 🛒 JKR Electronic - Sistema de Gestión de Inventario
+# 🛒 Desarrollo Web Backend - JKR Electronic - Sistema de Gestión de Inventario
 
 Sistema web completo para la gestión de inventario de componentes de robótica y electrónica, desarrollado para el negocio real **JKR Electronic**.
 
