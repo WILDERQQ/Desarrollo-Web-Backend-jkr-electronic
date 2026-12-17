@@ -4,6 +4,7 @@ import { ShieldCheck, Menu, X, LogOut, ChevronDown } from 'lucide-react';
 import { obtenerMenu } from '../config/menuConfig';
 import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
+import ChatAgent from './ChatAgent';
 
 export default function DashboardLayout() {
   const location = useLocation();
@@ -178,6 +179,8 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+      
+      {esAdmin && <ChatAgent />};
     </div>
   );
 }

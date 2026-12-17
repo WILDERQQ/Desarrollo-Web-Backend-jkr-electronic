@@ -38,4 +38,11 @@ export class MailService {
 
     return { mensaje: 'Correo enviado' };
   }
+
+  async enviarCorreo(to: string, subject: string, html: string) {
+    const from = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+    const { error } = await this.resend.emails.send({ from, to, subject, html });
+    if (error) throw new Error(`Error al enviar correo: ${error.message}`);
+    return { mensaje: 'Correo enviado' };
+  }
 }

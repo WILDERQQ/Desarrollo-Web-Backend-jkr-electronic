@@ -11,6 +11,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
 import { CajasModule } from './cajas/cajas.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AgenteModule } from './agente/agente.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { AppService } from './app.service';
     ReportesModule, // Para reportes
     UsuariosModule,
     CajasModule,
+    AgenteModule,
   ],
 
   controllers: [AppController],
