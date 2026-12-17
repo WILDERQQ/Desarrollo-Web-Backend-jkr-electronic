@@ -16,6 +16,7 @@ export default function EscanerModal({
   const [codigoLeido, setCodigoLeido] = useState(null);
   const [productoEncontrado, setProductoEncontrado] = useState(null);
   const [error, setError] = useState('');
+  const [key, setKey] = useState(0); // 👈 para forzar nuevo contenedor
   const scannerRef = useRef(null);
 
   useEffect(() => {
@@ -23,7 +24,8 @@ export default function EscanerModal({
 
     let html5QrCode = null;
     let cancelado = false;
-    const qrContainerId = 'qr-reader-container';
+    // 👇 ID único por cada intento (evita conflictos de contenedor)
+    const qrContainerId = `qr-reader-container-${key}`;
 
     const iniciar = async () => {
       try {
@@ -36,7 +38,7 @@ export default function EscanerModal({
           (decodedText) => {
             if (cancelado) return;
 
-            // 👇 Detener y limpiar el escáner INMEDIATAMENTE
+            // Detener y limpiar de forma segura
             html5QrCode
               .stop()
               .then(() => html5QrCode.clear())
@@ -52,7 +54,9 @@ export default function EscanerModal({
         );
         setError('');
       } catch {
-        if (!cancelado) setError('No se pudo acceder a la cámara. Verifica los permisos.');
+        if (!cancelado) {
+          setError('No se pudo acceder a la cámara. Verifica los permisos.');
+        }
       }
     };
 
@@ -67,12 +71,14 @@ export default function EscanerModal({
           .catch(() => {});
       }
     };
-  }, [abierto, productos]);
+  }, [abierto, productos, key]);
 
   const reiniciar = () => {
+    // 👇 Limpiamos el estado y forzamos un nuevo contenedor
     setCodigoLeido(null);
     setProductoEncontrado(null);
     setError('');
+    setKey((k) => k + 1); // 👈 nuevo ID de contenedor
   };
 
   if (!abierto) return null;
@@ -116,8 +122,10 @@ export default function EscanerModal({
               </p>
             </div>
           ) : (
+            // 👇 Contenedor con ID único por cada intento
             <div
-              id="qr-reader-container"
+              id={`qr-reader-container-${key}`}
+              key={key}
               className="w-full h-full"
               style={{ maxHeight: '320px' }}
             />
