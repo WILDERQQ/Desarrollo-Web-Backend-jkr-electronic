@@ -1,11 +1,9 @@
 // src/components/EscanerModal.jsx
 import { useState, useEffect } from 'react';
 import {
-  Camera, X, ScanLine, ShoppingCart, ArrowUpCircle, Pencil, Plus
+  Camera, X, ShoppingCart, ArrowUpCircle, Pencil, Plus
 } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
-
-const CODIGOS_DEMO = ['ARD-001', 'SEN-002', 'COM-003'];
 
 export default function EscanerModal({
   abierto,
@@ -18,10 +16,9 @@ export default function EscanerModal({
   const [codigoLeido, setCodigoLeido] = useState(null);
   const [productoEncontrado, setProductoEncontrado] = useState(null);
   const [error, setError] = useState('');
-  const [modoCamara, setModoCamara] = useState(false);
 
   useEffect(() => {
-    if (!abierto || !modoCamara) return;
+    if (!abierto) return;
 
     let html5QrCode = null;
     let cancelado = false;
@@ -60,17 +57,7 @@ export default function EscanerModal({
           .catch(() => {});
       }
     };
-  }, [abierto, modoCamara, productos]);
-
-  // 👇 Simular escaneo (para probar sin cámara)
-  const simularEscaneo = () => {
-    const codigo = CODIGOS_DEMO[Math.floor(Math.random() * CODIGOS_DEMO.length)];
-    setCodigoLeido(codigo);
-    const encontrado = productos.find(
-      (p) => p.codigo.toLowerCase() === codigo.toLowerCase()
-    );
-    setProductoEncontrado(encontrado || null);
-  };
+  }, [abierto, productos]);
 
   const reiniciar = () => {
     setCodigoLeido(null);
@@ -101,8 +88,11 @@ export default function EscanerModal({
           </button>
         </div>
 
-        {/* Cámara / Simulación */}
-        <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center" style={{ minHeight: '280px', maxHeight: '320px' }}>
+        {/* Cámara */}
+        <div
+          className="relative bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"
+          style={{ minHeight: '280px', maxHeight: '320px' }}
+        >
           {error ? (
             <div className="text-center text-white p-4">
               <p className="text-sm text-red-300 mb-2">{error}</p>
@@ -115,41 +105,18 @@ export default function EscanerModal({
               <p className="text-xs text-gray-400 mb-1">Código detectado:</p>
               <p className="text-xl font-mono font-bold">{codigoLeido}</p>
             </div>
-          ) : modoCamara ? (
-            <div id="qr-reader-container" className="w-full h-full" style={{ maxHeight: '320px' }} />
           ) : (
-            <div className="text-center text-gray-400">
-              <Camera className="w-16 h-16 mx-auto mb-3 opacity-50" />
-              <p className="text-sm">Cámara desactivada</p>
-              <p className="text-xs mt-1">Presiona "Activar cámara" o "Simular escaneo"</p>
-            </div>
+            <div
+              id="qr-reader-container"
+              className="w-full h-full"
+              style={{ maxHeight: '320px' }}
+            />
           )}
         </div>
 
         {/* Controles */}
         <div className="p-4 space-y-3">
-          {/* Botones para iniciar cámara o simular */}
           {!codigoLeido && !error && (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => setModoCamara(true)}
-                disabled={modoCamara}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 bg-jkr-primary-600 hover:bg-jkr-primary-700 text-white rounded-lg font-medium text-sm disabled:opacity-50"
-              >
-                <Camera className="w-4 h-4" />
-                {modoCamara ? 'Cámara activa' : 'Activar cámara'}
-              </button>
-              <button
-                onClick={simularEscaneo}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 bg-jkr-accent-600 hover:bg-jkr-accent-700 text-white rounded-lg font-medium text-sm"
-              >
-                <ScanLine className="w-4 h-4" />
-                Simular escaneo
-              </button>
-            </div>
-          )}
-
-          {modoCamara && !codigoLeido && !error && (
             <p className="text-center text-sm text-gray-500 dark:text-gray-400">
               Apunta la cámara al código de barras o QR...
             </p>
