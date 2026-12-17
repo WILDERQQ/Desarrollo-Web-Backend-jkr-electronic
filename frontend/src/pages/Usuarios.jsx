@@ -1,4 +1,3 @@
-// src/pages/Usuarios.jsx
 import { useState, useEffect, useCallback } from 'react';
 import {
   Plus, Pencil, Trash2, Search, Users, History, LogIn, LogOut,
