@@ -15,7 +15,7 @@ export class ProductosService {
     private movimientosRepo: Repository<Movimiento>,
   ) {}
 
-  // ============ LISTAR (con normalización de tildes) ============
+  // LISTAR =====================
   async listar(ubicacion?: string) {
     const query = this.productosRepo.createQueryBuilder('p')
       .where('p.activo = :activo', { activo: true })
@@ -36,14 +36,14 @@ export class ProductosService {
     return query.getMany();
   }
 
-  // ============ OBTENER ============
+  // OBTENER ============
   async obtener(id: number) {
     const producto = await this.productosRepo.findOne({ where: { id, activo: true } });
     if (!producto) throw new NotFoundException('Producto no encontrado');
     return producto;
   }
 
-  // ============ CREAR (con movimiento de entrada inicial) ============
+  // CREAR (con movimiento de entrada inicial) ============
   async crear(dto: CreateProductoDto, usuarioId?: number) {
     const existe = await this.productosRepo.findOne({ where: { codigo: dto.codigo } });
     if (existe) {
@@ -69,14 +69,14 @@ export class ProductosService {
     return producto;
   }
 
-  // ============ ACTUALIZAR ============
+  // ACTUALIZAR ============
   async actualizar(id: number, dto: UpdateProductoDto) {
     const producto = await this.obtener(id);
     Object.assign(producto, dto);
     return this.productosRepo.save(producto);
   }
 
-  // ============ ELIMINAR (lógico) ============
+  // ELIMINAR (lógico) ============
   async eliminar(id: number) {
     const producto = await this.obtener(id);
     producto.activo = false;
@@ -84,7 +84,7 @@ export class ProductosService {
     return { mensaje: 'Producto eliminado (lógicamente)', id };
   }
 
-  // ============ AUMENTAR STOCK (con movimiento de entrada) ============
+  // AUMENTAR STOCK (con movimiento de entrada) ============
   async aumentarStock(id: number, cantidad: number, usuarioId?: number) {
     const producto = await this.obtener(id);
     producto.stock += cantidad;
@@ -104,7 +104,7 @@ export class ProductosService {
     return producto;
   }
 
-  // ============ DESCONTAR STOCK (para ventas) ============
+  // DESCONTAR STOCK (para ventas) ============
   async descontarStock(id: number, cantidad: number) {
     const producto = await this.obtener(id);
     if (producto.stock < cantidad) {

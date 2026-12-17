@@ -1,4 +1,3 @@
-// src/components/EscanerModal.jsx
 import { useState, useEffect } from 'react';
 import {
   Camera, X, ShoppingCart, ArrowUpCircle, Pencil, Plus
@@ -18,7 +17,7 @@ export default function EscanerModal({
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
 
-  // 👇 Iniciar/Reiniciar cámara (sin setState directo dentro del efecto)
+  // Iniciar/Reiniciar cámara (sin setState directo dentro del efecto)
   useEffect(() => {
     if (!abierto) return;
 
@@ -63,7 +62,7 @@ export default function EscanerModal({
     };
   }, [abierto, productos, intento]);
 
-  // 👇 Cerrar y resetear estado (aquí sí es válido setState)
+  // Cerrar y resetear estado (aquí sí es válido setState)
   const handleCerrar = () => {
     setCodigoLeido(null);
     setProductoEncontrado(null);
@@ -71,7 +70,7 @@ export default function EscanerModal({
     onCerrar();
   };
 
-  // 👇 Reiniciar cámara (no cierra el modal)
+  // Reiniciar cámara (no cierra el modal)
   const reiniciar = () => {
     setCodigoLeido(null);
     setProductoEncontrado(null);

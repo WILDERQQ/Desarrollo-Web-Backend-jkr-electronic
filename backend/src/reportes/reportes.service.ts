@@ -1,4 +1,3 @@
-// src/reportes/reportes.service.ts
 import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit-table';
 import { ProductosService } from '../productos/productos.service';
@@ -11,7 +10,7 @@ export class ReportesService {
     private movimientosService: MovimientosService,
   ) {}
 
-  // ============ INVENTARIO ACTUAL ============
+  // INVENTARIO ACTUAL ============
   async generarInventario(ubicacion: string): Promise<Buffer> {
     const productos = await this.productosService.listar(ubicacion);
     const total = productos.reduce(
@@ -58,7 +57,7 @@ export class ReportesService {
     );
   }
 
-  // ============ BAJO STOCK ============
+  // BAJO STOCK ============
   async generarBajoStock(ubicacion: string): Promise<Buffer> {
     const productos = await this.productosService.listar(ubicacion);
     const bajos = productos.filter((p) => p.stock < p.stockMinimo);
@@ -104,7 +103,7 @@ export class ReportesService {
     );
   }
 
-  // ============ MOVIMIENTOS POR FECHA ============
+  // MOVIMIENTOS POR FECHA ============
   async generarMovimientos(
     ubicacion: string,
     desde?: string,
@@ -166,7 +165,7 @@ export class ReportesService {
     );
   }
 
-  // ============ HELPER: Crear PDF ============
+  // HELPER: Crear PDF ============
   private crearPDF(
     titulo: string,
     subtitulo: string,

@@ -1,4 +1,3 @@
-// src/api/usuariosService.js
 import api from './cliente';
 
 export const usuariosService = {

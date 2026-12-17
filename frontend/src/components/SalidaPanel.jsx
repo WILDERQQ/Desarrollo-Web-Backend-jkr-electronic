@@ -1,4 +1,3 @@
-// src/components/SalidaPanel.jsx
 import { useState } from 'react';
 import { X, Minus, Plus, Trash2, ArrowUpCircle } from 'lucide-react';
 import { useSalidas } from '../context/SalidasContext';
@@ -8,7 +7,7 @@ const MOTIVOS = ['Merma', 'Traslado', 'Devolución a proveedor', 'Ajuste de inve
 export default function SalidaPanel({ abierto, onCerrar, onConfirmar }) {
   const { items, cambiarCantidad, quitar, vaciar, totalItems } = useSalidas();
 
-  // 👇 Estado GLOBAL para toda la salida
+  // Estado GLOBAL para toda la salida
   const [motivo, setMotivo] = useState('Merma');
   const [ubicacion, setUbicacion] = useState('Tienda');
   const [nota, setNota] = useState('');

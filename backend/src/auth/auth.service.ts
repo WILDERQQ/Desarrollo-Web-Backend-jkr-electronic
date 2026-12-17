@@ -26,7 +26,7 @@ export class AuthService {
     private mailService: MailService,
   ) {}
 
-  // ============ REGISTRO ============
+  // REGISTRO ======================
   async register(dto: RegisterDto) {
     // Verificar email único
     const existe = await this.usuariosRepo.findOne({ where: { email: dto.email } });
@@ -49,7 +49,7 @@ export class AuthService {
     return { mensaje: 'Usuario registrado exitosamente', id: usuario.id };
   }
 
-  // ============ LOGIN ============
+  // LOGIN =========================
   async login(dto: LoginDto, ip?: string, browser?: string) {
     const usuario = await this.usuariosRepo.findOne({ where: { email: dto.email } });
 

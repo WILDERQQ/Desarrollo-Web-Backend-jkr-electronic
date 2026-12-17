@@ -1,4 +1,3 @@
-// src/components/UsuarioFormModal.jsx
 import { useState, useEffect } from 'react';
 import { X, Eye, EyeOff, UserPlus, UserCog } from 'lucide-react';
 import PasswordStrength from './PasswordStrength';
@@ -19,6 +18,7 @@ export default function UsuarioFormModal({ abierto, onCerrar, onGuardar, usuario
   useEffect(() => {
     if (abierto) {
       if (usuarioEditar) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setForm({
           nombre: usuarioEditar.nombre,
           email: usuarioEditar.email,
@@ -58,7 +58,7 @@ export default function UsuarioFormModal({ abierto, onCerrar, onGuardar, usuario
 
     try {
       if (esEdicion) {
-        // ✅ CORREGIDO: pasar los datos primero, el id como segundo argumento
+        
         onGuardar(
           {
             nombre: form.nombre,

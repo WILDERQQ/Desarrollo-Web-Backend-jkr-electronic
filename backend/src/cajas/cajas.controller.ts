@@ -1,4 +1,3 @@
-// src/cajas/cajas.controller.ts
 import {
   Controller, Get, Post, Body, Param, ParseIntPipe,
   UseGuards, Req,

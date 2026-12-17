@@ -1,4 +1,3 @@
-// src/components/StockModal.jsx
 import { useState, useEffect } from 'react';
 import { X, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
 
@@ -12,6 +11,7 @@ export default function StockModal({ abierto, onCerrar, producto, tipo = 'SALIDA
 
   useEffect(() => {
     if (abierto) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCantidad(1);
       setUbicacion(producto?.ubicacion || 'Tienda');
       // Para entrada: motivo por defecto "Compra"
@@ -100,7 +100,7 @@ export default function StockModal({ abierto, onCerrar, producto, tipo = 'SALIDA
                 </>
               ) : (
                 <>
-                  {/* 👇 Venta ELIMINADA de aquí */}
+                  {/* Venta ELIMINADA de aquí */}
                   <option value="Merma">Merma</option>
                   <option value="Traslado">Traslado</option>
                   <option value="Devolucion">Devolución a proveedor</option>

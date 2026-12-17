@@ -1,4 +1,3 @@
-// src/components/AperturaCajaModal.jsx
 import { useState } from 'react';
 import { X, Wallet } from 'lucide-react';
 

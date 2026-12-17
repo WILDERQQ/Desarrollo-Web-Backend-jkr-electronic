@@ -1,4 +1,3 @@
-// src/context/SalidasContext.jsx (COMPLETO)
 import { createContext, useContext, useState } from 'react';
 
 const SalidasContext = createContext();
@@ -30,7 +29,7 @@ export function SalidasProvider({ children }) {
   const vaciar = () => setItems([]);
   const totalItems = items.reduce((sum, i) => sum + i.cantidad, 0);
 
-  // 👇 NUEVAS FUNCIONES (igual que en CartContext)
+  // NUEVAS FUNCIONES (igual que en CartContext)
   const estaEnSalida = (id) => items.some((i) => i.id === id);
   const cantidadEnSalida = (id) => items.find((i) => i.id === id)?.cantidad || 0;
 
@@ -44,6 +43,7 @@ export function SalidasProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSalidas() {
   const ctx = useContext(SalidasContext);
   if (!ctx) throw new Error('useSalidas debe usarse dentro de SalidasProvider');

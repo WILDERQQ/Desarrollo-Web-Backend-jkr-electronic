@@ -1,4 +1,3 @@
-// src/api/reportesService.js
 import api from './cliente';
 
 export const reportesService = {

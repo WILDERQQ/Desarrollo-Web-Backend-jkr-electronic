@@ -1,4 +1,3 @@
-// src/components/ImagenProducto.jsx
 import { useState } from 'react';
 import { Package } from 'lucide-react';
 

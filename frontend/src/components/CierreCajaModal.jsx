@@ -1,4 +1,3 @@
-// src/components/CierreCajaModal.jsx
 import { useState } from 'react';
 import { X, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
@@ -9,7 +8,7 @@ export default function CierreCajaModal({ abierto, onCerrar, caja, onConfirmar }
 
   if (!abierto || !caja) return null;
 
-  // 👇 Calcular totales directamente de la caja del backend
+  // Calcular totales directamente de la caja del backend
   const efectivoEsperado = Number(caja.saldoInicialEfectivo) + Number(caja.ventasEfectivo);
   const qrEsperado = Number(caja.saldoInicialQr) + Number(caja.ventasQr);
 

@@ -1,4 +1,3 @@
-// src/pages/MiCaja.jsx
 import { useState, useEffect } from 'react';
 import {
   Wallet, Plus, Lock, Clock

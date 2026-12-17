@@ -1,4 +1,3 @@
-// src/api/cliente.js
 import axios from 'axios';
 
 const api = axios.create({
@@ -20,7 +19,7 @@ api.interceptors.response.use(
   (error) => {
     const url = error.config?.url || '';
 
-    // 👇 EXCLUIR el login: si el 401 viene de /auth/login,
+    // EXCLUIR el login: si el 401 viene de /auth/login,
     // NO redirigir (es solo credenciales incorrectas).
     const esLogin = url.includes('/auth/login');
 

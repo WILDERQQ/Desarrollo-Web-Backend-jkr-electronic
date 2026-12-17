@@ -1,5 +1,3 @@
-// src/context/AuthContext.jsx
-/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from 'react';
 import { authService } from '../api/authService';
 
@@ -19,8 +17,7 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(leerUsuarioGuardado);
 
   const login = async (email, password, captchaId, captchaText) => {
-    // 👇 IMPORTANTE: NO atrapar el error aquí.
-    // Si lo atrapas, el Login.jsx no verá err.response.status
+    
     const data = await authService.login(email, password, captchaId, captchaText);
     localStorage.setItem('jkr-token', data.token);
     localStorage.setItem('jkr-usuario', JSON.stringify(data.usuario));
@@ -49,6 +46,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth debe usarse dentro de AuthProvider');

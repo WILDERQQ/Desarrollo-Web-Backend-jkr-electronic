@@ -1,4 +1,3 @@
-// src/pages/InicioAdmin.jsx
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -60,7 +59,7 @@ export default function InicioAdmin() {
     cargarTodo();
   }, [cargarProductos, cargarMovimientos, cargarCajas]);
 
-  // ============ CÁLCULOS ============
+  // CÁLCULOS ============
   const totalProductos = productos.length;
   const stockBajo = productos.filter((p) => p.stock < p.stockMinimo);
   const valorInventario = productos.reduce((sum, p) => sum + Number(p.precio) * p.stock, 0);
@@ -113,7 +112,7 @@ export default function InicioAdmin() {
     });
   }
 
-  // ============ TARJETAS KPI ============
+  // TARJETAS KPI ============
   const kpis = [
     {
       label: 'Productos totales',

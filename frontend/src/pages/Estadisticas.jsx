@@ -1,4 +1,3 @@
-// src/pages/Estadisticas.jsx
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -58,7 +57,7 @@ export default function Estadisticas() {
     cargarMovimientos();
   }, [cargarMovimientos, cargarProductos]);
 
-  // ============ FILTRO POR PERÍODO ============
+  // FILTRO POR PERÍODO ============
   const movimientosFiltrados = useMemo(() => {
     const config = PERIODOS.find((p) => p.id === periodo);
     if (!config.dias) return movimientos;
@@ -68,7 +67,7 @@ export default function Estadisticas() {
     return movimientos.filter((m) => new Date(m.fecha) >= fechaLimite);
   }, [movimientos, periodo]);
 
-  // ============ CÁLCULOS ============
+  // CÁLCULOS ============
 
   // 1. Stock por categoría
   const stockPorCategoria = useMemo(() => {
@@ -145,7 +144,7 @@ export default function Estadisticas() {
     ];
   }, [movimientosFiltrados]);
 
-  // ============ KPIs ============
+  // KPIs ============
   const totalProductos = productos.length;
   const totalStock = productos.reduce((sum, p) => sum + p.stock, 0);
   const valorInventario = productos.reduce((sum, p) => sum + Number(p.precio) * p.stock, 0);

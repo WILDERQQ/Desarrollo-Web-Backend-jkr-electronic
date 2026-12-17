@@ -1,10 +1,9 @@
-// src/components/PagoQRModal.jsx
 import { X, QrCode } from 'lucide-react';
 
 export default function PagoQRModal({ abierto, onCerrar, total }) {
   if (!abierto) return null;
 
-  // 👇 Reemplaza esta URL por el QR real del negocio cuando lo tengas
+  // Reemplaza esta URL por el QR real del negocio cuando lo tengas
   const QR_NEGOCIO = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=JKR-Electronic-Pago';
 
   return (

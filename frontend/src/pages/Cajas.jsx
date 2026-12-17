@@ -1,4 +1,3 @@
-// src/pages/Cajas.jsx
 import { useState, useEffect, useCallback } from 'react';
 import { Wallet, Eye, ArrowDownCircle, ArrowUpCircle, X } from 'lucide-react';
 import { cajasService } from '../api/cajasService';

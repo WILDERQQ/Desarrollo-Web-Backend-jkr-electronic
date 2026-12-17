@@ -1,4 +1,3 @@
-// src/components/SalidaModal.jsx
 import { useState } from 'react';
 import { X } from 'lucide-react';
 

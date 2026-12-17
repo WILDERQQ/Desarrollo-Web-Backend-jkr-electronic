@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 
-// 👇 Convierte decimal a number al leer
+// Convierte decimal a number al leer
 const decimalTransformer = {
   to: (value: number) => value,
   from: (value: string) => parseFloat(value),

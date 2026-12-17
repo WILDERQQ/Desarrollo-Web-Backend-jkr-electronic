@@ -37,7 +37,6 @@ export class Movimiento {
   @Column({ length: 20, default: 'Tienda' })
   ubicacion: string;
 
-  // 👇 Sin "| null", solo nullable: true
   @Column({ nullable: true })
   usuarioId: number;
 
@@ -45,7 +44,6 @@ export class Movimiento {
   @JoinColumn({ name: 'usuarioId' })
   usuario: Usuario;
 
-  // 👇 Sin "| null", solo nullable: true y type explícito
   @Column({ type: 'varchar', length: 50, nullable: true })
   grupoVenta: string;
 

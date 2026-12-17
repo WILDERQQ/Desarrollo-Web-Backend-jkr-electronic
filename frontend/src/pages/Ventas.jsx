@@ -1,4 +1,3 @@
-// src/pages/Ventas.jsx
 import { useState, useEffect, useCallback } from 'react';
 import { Search, ShoppingBag } from 'lucide-react';
 import { movimientosService } from '../api/movimientosService';

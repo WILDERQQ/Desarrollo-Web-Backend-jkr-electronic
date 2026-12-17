@@ -25,7 +25,7 @@ export class ProductosController {
     return this.productosService.listar(ubicacion);
   }
 
-  // 👇 upload ANTES de :id para evitar conflictos
+  // upload ANTES de :id para evitar conflictos
   @Post('upload')
   @Roles('Administrador')
   @UseInterceptors(FileInterceptor('file'))

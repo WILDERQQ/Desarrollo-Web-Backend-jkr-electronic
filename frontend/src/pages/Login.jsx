@@ -1,4 +1,3 @@
-// src/pages/Login.jsx
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ShieldCheck, Lock, Mail, Eye, EyeOff, RefreshCw } from 'lucide-react';
@@ -52,7 +51,7 @@ export default function Login() {
         }
         cargar();
       } else if (status === 403) {
-        // 👇 Resetear intentos para que no se muestre el contador
+        // Resetear intentos para que no se muestre el contador
         setIntentos(0);
         setBloqueado(true);
         setError(`🔒 ${backendMsg || 'Cuenta bloqueada. Intenta más tarde.'}`);
@@ -155,7 +154,7 @@ export default function Login() {
             </div>
           )}
 
-          {/* 👇 Ocultar contador si está bloqueado */}
+          {/* Ocultar contador si está bloqueado */}
           {intentos > 0 && intentos < 3 && !bloqueado && (
             <p className="text-xs text-center text-gray-500 dark:text-gray-400 font-medium">
               Intentos fallidos: {intentos} de 3

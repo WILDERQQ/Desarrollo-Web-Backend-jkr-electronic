@@ -27,7 +27,7 @@ import { AgenteModule } from './agente/agente.module';
       useFactory: (config: ConfigService) => {
         const databaseUrl = config.get<string>('DATABASE_URL');
 
-        // DATABASE_URL (Render/Neon), úsar
+        // DATABASE_URL (Render/Neon), úsare luego Neon por que REnder solo dura 30 dias 
         if (databaseUrl) {
           return {
             type: 'postgres',

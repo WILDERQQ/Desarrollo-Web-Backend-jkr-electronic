@@ -33,7 +33,7 @@ export default function DashboardLayout() {
       {/* SIDEBAR */}
       <aside
         className={`
-          fixed md:static inset-y-0 left-0 z-40 w-72 
+          fixed md:static inset-y-0 left-0 z-40 w-62 
           bg-white dark:bg-jkr-dark-800 
           border-r border-gray-200 dark:border-jkr-dark-700
           flex flex-col
@@ -179,7 +179,7 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
-      
+
       {esAdmin && <ChatAgent />};
     </div>
   );

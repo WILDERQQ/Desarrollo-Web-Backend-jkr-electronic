@@ -112,7 +112,7 @@ export class MovimientosService {
         0
       );
 
-      // 👇 ACTUALIZAR LA CAJA ABIERTA DEL VENDEDOR
+      // ACTUALIZAR LA CAJA ABIERTA DEL VENDEDOR
       const caja = await manager.findOne(Caja, {
         where: { vendedorId: usuarioId, estado: 'ABIERTA' },
       });

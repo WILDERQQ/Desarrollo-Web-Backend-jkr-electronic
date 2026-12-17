@@ -1,4 +1,3 @@
-// src/pages/InicioVendedor.jsx
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -21,7 +20,7 @@ export default function InicioVendedor() {
     cargarMiCaja();
   }, [cargarMiCaja]);
 
-  // 👇 Cargar productos y movimientos
+  // Cargar productos y movimientos
   const cargarDatos = useCallback(async () => {
     try {
       const [prods, movs] = await Promise.all([

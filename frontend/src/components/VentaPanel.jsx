@@ -1,4 +1,3 @@
-// src/components/VentaPanel.jsx
 import { useState } from 'react';
 import { X, Minus, Plus, ShoppingCart, Trash2, QrCode, Banknote, AlertCircle } from 'lucide-react';
 import { useCart } from '../context/CartContext';

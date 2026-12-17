@@ -1,4 +1,3 @@
-// src/api/movimientosService.js
 import api from './cliente';
 
 export const movimientosService = {

@@ -81,7 +81,7 @@ export default function Productos() {
     p.codigo.toLowerCase().includes(busqueda.toLowerCase())
   );
 
-  // --- Acciones CRUD (solo admin las usa) ---
+  // Acciones CRUD (solo admin las usa) ---
   const abrirNuevo = () => { setProductoEditar(null); setModalForm(true); };
   const abrirEditar = (producto) => { setProductoEditar(producto); setModalForm(true); };
   const abrirStock = (producto, tipo = 'ENTRADA') => { setModalStock({ producto, tipo }); };
@@ -115,7 +115,7 @@ export default function Productos() {
     }
   };
 
-  // --- Carritos ---
+  // Carritos ---
   const agregarAlCarrito = (producto) => {
     if (producto.stock <= 0) {
       mostrarToast('Sin stock disponible', 'error');
@@ -134,7 +134,7 @@ export default function Productos() {
     mostrarToast(`${producto.nombre} agregado a salidas`);
   };
 
-  // --- Confirmaciones ---
+  // Confirmaciones ---
   const confirmarStock = async ({ producto, cantidad, motivo, ubicacion, tipo }) => {
     try {
       if (tipo === 'ENTRADA') {
@@ -200,7 +200,7 @@ export default function Productos() {
     }
   };
 
-  // --- Acciones desde el escáner ---
+  // Acciones desde el escáner ---
   const accionEscaner = (accion, producto) => {
     switch (accion) {
       case 'venta':
@@ -225,7 +225,7 @@ export default function Productos() {
 
   return (
     <div>
-      {/* ============ HEADER ============ */}
+      {/* HEADER ============ */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-jkr-dark-900 dark:text-white">Productos</h1>
@@ -251,7 +251,7 @@ export default function Productos() {
         </div>
       </div>
 
-      {/* ============ TABLA / CARDS ============ */}
+      {/* TABLA / CARDS ============ */}
       <div className="card overflow-hidden">
         <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-jkr-dark-700">
           <div className="relative w-full sm:max-w-sm">
@@ -269,7 +269,7 @@ export default function Productos() {
           <div className="p-12 text-center text-gray-400">Cargando productos...</div>
         ) : (
           <>
-            {/* ===== VISTA MÓVIL ===== */}
+            {/* VISTA MÓVIL ===== */}
             <div className="block md:hidden divide-y divide-gray-200 dark:divide-jkr-dark-700">
               {filtrados.map((p) => {
                 const bajoStock = p.stock < p.stockMinimo;
@@ -387,7 +387,7 @@ export default function Productos() {
               )}
             </div>
 
-            {/* ===== VISTA ESCRITORIO ===== */}
+            {/* VISTA ESCRITORIO ===== */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-jkr-accent-300 dark:bg-jkr-dark-900/50 text-gray-600 dark:text-gray-300">
@@ -500,7 +500,7 @@ export default function Productos() {
         )}
       </div>
 
-      {/* ============ BARRAS FLOTANTES ============ */}
+      {/* BARRAS FLOTANTES ============ */}
       {totalItems > 0 && (
         <button
           onClick={() => setVentaAbierta(true)}
@@ -518,7 +518,7 @@ export default function Productos() {
         </button>
       )}
 
-      {/* ============ TOAST ============ */}
+      {/* TOAST ============ */}
       {toast && (
         <div className={`fixed top-20 right-4 z-50 px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in ${
           toast.tipo === 'error' ? 'bg-red-600' : toast.tipo === 'info' ? 'bg-jkr-primary-600' : 'bg-jkr-accent-600'
@@ -528,7 +528,7 @@ export default function Productos() {
         </div>
       )}
 
-      {/* ============ MODALES ============ */}
+      {/* MODALES ============ */}
       <ProductoFormModal
         abierto={modalForm}
         onCerrar={() => setModalForm(false)}

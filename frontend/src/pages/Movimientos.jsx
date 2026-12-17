@@ -1,4 +1,3 @@
-// src/pages/Movimientos.jsx
 import { useState, useEffect, useCallback } from 'react';
 import { ArrowDownCircle, ArrowUpCircle, Filter, Search } from 'lucide-react';
 import { movimientosService } from '../api/movimientosService';

@@ -1,4 +1,3 @@
-// src/hooks/useCaptcha.js
 import { useState, useCallback } from 'react';
 import { authService } from '../api/authService';
 
@@ -7,7 +6,7 @@ export function useCaptcha() {
   const [captchaTexto, setCaptchaTexto] = useState('');
   const [cargando, setCargando] = useState(false);
 
-  // ✅ Carga manual (para el botón de recargar)
+  // Carga manual (para el botón de recargar)
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
@@ -21,7 +20,7 @@ export function useCaptcha() {
     }
   }, []);
 
-  // ✅ Carga inicial: usa el inicializador de useState (solo corre una vez)
+  // Carga inicial: usa el inicializador de useState (solo corre una vez)
   useState(() => {
     // Esta función se ejecuta UNA SOLA VEZ al montar el componente.
     // Es el lugar correcto para hacer la carga inicial sin useEffect.

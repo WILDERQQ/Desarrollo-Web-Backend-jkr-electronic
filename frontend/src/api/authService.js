@@ -1,4 +1,3 @@
-// src/api/authService.js
 import api from './cliente';
 
 export const authService = {
@@ -8,7 +7,7 @@ export const authService = {
   },
 
   async login(email, password, captchaId, captchaText) {
-    // 👇 No atrapamos el error, dejamos que se propague tal cual viene del backend
+    // No atrapamos el error, dejamos que se propague tal cual viene del backend
     const { data } = await api.post('/auth/login', {
       email,
       password,

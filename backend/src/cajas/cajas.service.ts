@@ -50,9 +50,7 @@ export class CajasService {
   async registrarMovimiento(cajaId: number, dto: { tipo: string; monto: number; motivo: string; nota?: string; adminNombre: string }) {
     const caja = await this.repo.findOne({ where: { id: cajaId, estado: 'ABIERTA' } });
     if (!caja) throw new NotFoundException('Caja no encontrada o cerrada');
-
-    // (Si tienes una tabla movimientos_caja, aquí se guardaría)
-    // Por ahora, solo ajustamos los saldos de la caja:
+    
     if (dto.tipo === 'INGRESO') {
       caja.saldoInicialEfectivo = Number(caja.saldoInicialEfectivo) + Number(dto.monto);
     } else {

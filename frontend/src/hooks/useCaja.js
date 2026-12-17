@@ -1,4 +1,3 @@
-// src/hooks/useCaja.js
 import { useState, useCallback } from 'react';
 import { cajasService } from '../api/cajasService';
 

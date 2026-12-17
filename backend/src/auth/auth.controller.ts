@@ -50,7 +50,7 @@ export class AuthController {
       this.captchaService.consumir(captchaId);
       return resultado;
     } catch (error) {
-      // ❌ Si el login falla, NO consumimos el CAPTCHA
+      // Si el login falla, NO consumimos el CAPTCHA
       // para que el usuario pueda reintentar sin recargar la imagen
       throw error;
     }

@@ -1,4 +1,3 @@
-// src/api/cajasService.js
 import api from './cliente';
 
 export const cajasService = {

@@ -1,4 +1,3 @@
-// src/pages/Reportes.jsx
 import { useState } from 'react';
 import {
   FileText, Download, AlertTriangle, ArrowLeftRight,
@@ -30,7 +29,7 @@ export default function Reportes() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  // 👇 Vista previa: descarga el PDF como blob y lo muestra en el iframe
+  // Vista previa: descarga el PDF como blob y lo muestra en el iframe
   const handlePreview = async (tipo, ubicacion) => {
     if (tipo === 'movimientos' && (!rangoFechas.inicio || !rangoFechas.fin)) {
       mostrarToast('Selecciona un rango de fechas válido');
@@ -52,7 +51,7 @@ export default function Reportes() {
     }
   };
 
-  // 👇 Descargar desde la vista previa
+  // Descargar desde la vista previa
   const handleDescargar = async () => {
     if (!preview) return;
     try {
@@ -67,7 +66,7 @@ export default function Reportes() {
     }
   };
 
-  // 👇 Cerrar preview y liberar el blob
+  // Cerrar preview y liberar el blob
   const cerrarPreview = () => {
     if (preview?.blobUrl) URL.revokeObjectURL(preview.blobUrl);
     setPreview(null);
