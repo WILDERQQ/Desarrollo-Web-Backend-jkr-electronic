@@ -88,22 +88,23 @@ export default function EscanerModal({
           </button>
         </div>
 
-        {/* Cámara */}
+        {/* Cámara / Código detectado */}
         <div
           className="relative bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"
           style={{ minHeight: '280px', maxHeight: '320px' }}
         >
-          {error ? (
+          {/* 👇 Si hay código leído, ocultamos la cámara y mostramos el mensaje */}
+          {codigoLeido ? (
+            <div className="text-center text-white">
+              <p className="text-xs text-gray-400 mb-1">Código detectado:</p>
+              <p className="text-xl font-mono font-bold">{codigoLeido}</p>
+            </div>
+          ) : error ? (
             <div className="text-center text-white p-4">
               <p className="text-sm text-red-300 mb-2">{error}</p>
               <p className="text-xs text-gray-400">
                 Asegúrate de dar permisos de cámara al navegador.
               </p>
-            </div>
-          ) : codigoLeido ? (
-            <div className="text-center text-white">
-              <p className="text-xs text-gray-400 mb-1">Código detectado:</p>
-              <p className="text-xl font-mono font-bold">{codigoLeido}</p>
             </div>
           ) : (
             <div
