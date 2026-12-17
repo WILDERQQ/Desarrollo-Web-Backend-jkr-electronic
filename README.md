@@ -229,7 +229,7 @@ npm run dev
 
 * **Admin:** `admin@jkr.com` / `Admin123!`
 
-* **Vendedor:** `maria@jkr.com` / `Vendedor123!`
+* **Vendedor:** `vende@jkr.com` / `Vende123!`
 
 ## 📸 Capturas de Pantalla
 
@@ -255,9 +255,14 @@ Las capturas se encuentran en la carpeta `docs/screenshots/`.
 
 ### 📄 Reportes PDF
 ![Reportes PDF](docs/screenshots/reportes.png)
+![Reportes PDF](docs/screenshots/reportes1.png)
 
 ### 🌙 Modo Oscuro
 ![Modo Oscuro](docs/screenshots/modo-oscuro.png)
+![Modo Oscuro](docs/screenshots/modo-oscuro1.png)
+
+### Agente IA
+![Modo Oscuro](docs/screenshots/agente.png)
 
 ## 🐳 Docker y Kubernetes
 
