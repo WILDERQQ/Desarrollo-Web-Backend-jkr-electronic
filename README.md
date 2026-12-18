@@ -110,6 +110,8 @@ El proyecto nace como parte de la materia **Desarrollo Web Backend** de la carre
 
 * **Búsqueda semántica** en el inventario.
 
+* **Consulta de sugerencias** basado en la base de datos.
+
 * Contexto por sesión.
 
 ### 🎨 Interfaz
@@ -225,6 +227,61 @@ npm run dev
 
 * **Frontend:** `http://localhost:5173`
 
+---
+
+## 👤 Crear el primer usuario (Base de datos vacía)
+
+La base de datos empieza vacía. No existe ningún usuario para hacer login. El registro desde el frontend requiere CAPTCHA y no se puede usar sin sesión. Por eso, el primer Administrador debe crearse manualmente con **EchoAPI/Postman** (o cualquier cliente HTTP).
+
+### Paso 1: Obtener un CAPTCHA
+```http
+GET http://localhost:3001/captcha
+```
+
+Respuesta:
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "image": "data:image/svg+xml;base64,PHN2Zy..."
+}
+```
+Copia el `id` y abre la imagen (el data URL en el navegador) para ver las letras.
+
+### Paso 2: Registrar el Admin
+```http
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Admin JKR",
+  "email": "admin@jkr.com",
+  "password": "Admin123!",
+  "rol": "Administrador",
+  "captchaId": "EL_ID_DEL_PASO_1",
+  "captchaText": "LAS_LETRAS_QUE_VISTE"
+}
+```
+
+Respuesta esperada:
+```json
+{ "mensaje": "Usuario registrado exitosamente", "id": 1 }
+```
+
+### Paso 3: Iniciar sesión
+1. Abre `http://localhost:5173`.
+2. Inicia sesión con `admin@jkr.com` / `Admin123!` + CAPTCHA.
+
+### Paso 4: Crear el Vendedor (opcional)
+Una vez logueado como Admin, ve a **Usuarios → Nuevo Usuario** y crea un vendedor con:
+- **Nombre:** Vendedor JKR
+- **Email:** `vende@jkr.com`
+- **Contraseña:** `Vende123!`
+- **Rol:** Vendedor
+
+> ⚠️ Si usas Docker Compose, la BD del contenedor también empieza vacía. Debes hacer el mismo proceso contra `http://localhost:3001`.
+
+---
+
 ## 🔑 Credenciales de Prueba
 
 * **Admin:** `admin@jkr.com` / `Admin123!`
@@ -320,8 +377,8 @@ kubectl scale deployment backend --replicas=3
 | **Fase 2** | Docker + Docker Compose | ✅ | 
 | **Fase 2** | Kubernetes (Docker Desktop) | ✅ | 
 | **Fase 2** | Despliegue Render + Vercel | ✅ | 
-| **Fase 2** | Swagger / Scalar | ⏳ | 
-| **Fase 3** | Agente inteligente (mejoras) | ⏳ | 
+| **Fase 2** | Swagger / Scalar | ✅ | 
+| **Fase 3** | Agente inteligente  | ✅ | 
 
 ## 📂 Estructura del Proyecto
 
@@ -434,7 +491,7 @@ jkr-electronic/
 
 * 🎓 Estudiante de Informática - UMSA
 
-* 📧 Email: wquelca3@umsa.bo
+* 📧 Email: wilderquelcaquispe@gmail.com
 
 * 🐙 GitHub: [@WILDERQQ](https://github.com/WILDERQQ)
 
